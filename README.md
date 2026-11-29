@@ -7,7 +7,7 @@
 
 **With odexis a new conversation continues where the last one stopped, a format you approved stays the same, and with your permission every change is saved, so one you regret can be brought back.** You say what you want, look at the result and decide. The model does the work. You do not have to be a developer, and the project does not have to be code.
 
-odexis is a plugin for Claude Code. It also runs in Antigravity, Codex and Cursor: see [Other tools](#other-tools).
+odexis is a plugin for Claude Code, Antigravity, Codex and Cursor. A project set up in one of them works in the others: see [The four tools](#the-four-tools).
 
 <p align="center">
   <picture>
@@ -36,10 +36,10 @@ These are the words of real sessions in an example project, not edited. In your 
 
 ## What it keeps steady
 
-- **The thread.** A new conversation continues where the last one stopped: what was done, what is open and what you corrected are on record.
-- **Safety.** In Claude Code the tool asks you before work that others can see (sending, publishing), secret files are not read, the file tools cannot write outside the project, and with your permission every change is saved in Git and can be brought back.
+- **The thread.** A new conversation continues where the last one stopped: what was talked about, what was done, what is open (a step that waits for you included) and what you corrected are on record. When work was done and the record was not brought up to date, odexis sends the model back to do it before the reply ends.
+- **Safety.** You are asked before work goes where others can see it (sending, publishing), secret files are not read, the file tools cannot write outside the project, and with your permission every change is saved in Git and can be brought back.
 - **Form.** A format you approved stays the same, on the first page and on the ninety-ninth.
-- **Growth.** The project gains its own rules and skills as the need shows, and what no longer helps is pruned.
+- **Growth.** The project gains its own rules, skills and agents as the need shows, and what no longer helps is pruned. You only say what you want: which of these the work needs is odexis's thought, and you see one line before anything lasting is written.
 
 The project can be a thesis, a menu, a site, an exam or a workbook. Setup speaks in plain words and asks three short questions.
 
@@ -70,18 +70,20 @@ Like every plugin, odexis runs with your own permissions on your computer, and w
 
 ## What it is
 
-odexis is five skills and three small automatic steps. Nothing owned by odexis lives in your project. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. Updating odexis never touches your project's files.
+odexis is five skills and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, `.cursor/hooks.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. Updating odexis never touches your project's files.
 
 | Part | Who starts it |
 |---|---|
 | `/odexis:setup` | You |
 | `/odexis:prune` | You |
 | Planning a large or unclear job | The model, when the work calls for it |
-| Growing a rule, a form or a skill | The model, when a correction or a format repeats |
+| Growing a rule, a form, a skill or an agent | The model, when a correction, a format or a side job repeats |
 | Preparing a report to odexis's makers | The model, when you ask for it |
 | One line of facts at the start of a session | The tool |
-| One fact when a correction may have come twice | The tool |
+| The record brought up to date when work was done without it | The tool |
+| One fact when a correction, or a job given to a helper, may have come twice | The tool |
 | The project's rules on secret files applied to shell commands too | The tool |
+| In Antigravity, Codex and Cursor: the project's rules on asking before sending and on writing outside the project (in Codex the second is the work of Codex's own sandbox) | The tool |
 
 ## Stop or remove
 
@@ -91,19 +93,20 @@ Stopping and removing are in your hands. `/odexis:setup remove` shows what would
 - In the terminal: `/plugin uninstall odexis@odexis`. "Uninstall for everyone" removes it for the project; "Disable for me" leaves it installed.
 - In another tool: that tool's own way of removing a plugin.
 
-## Other tools
+## The four tools
 
-odexis is made for Claude Code. The same repository also carries a package for three other tools, with the same skills and the same project files; a rule or skill the project gains there is written where that tool reads it.
+odexis does the same jobs in Claude Code, Antigravity, Codex and Cursor: the same setup, the same thread, the same protections. What the project gains in one of them (a rule, a skill, an agent) is written where all four find it, so the project can be opened in another tool the next day.
 
-| Tool | Install | What you get |
+| Tool | Install | Then |
 |---|---|---|
-| Antigravity | `agy plugin install https://github.com/korpinar/odexis/tree/main/plugin`, then `/odexis:setup` | The skills and the automatic steps: the line of facts at the start of a session, the note when a correction may have come twice, and the rules on secret files. |
-| Codex | `codex plugin marketplace add korpinar/odexis`, then `codex plugin add odexis@odexis` and `$odexis:setup` | The skills. |
-| Cursor | `cursor-agent plugin marketplace add https://github.com/korpinar/odexis`, then `/plugins` to install it, and `/setup` | The skills. |
+| Claude Code | [Quick start](#quick-start) | `/odexis:setup` |
+| Antigravity | `agy plugin install https://github.com/korpinar/odexis/tree/main/plugin` | `/odexis:setup` |
+| Codex | `codex plugin marketplace add korpinar/odexis`, then `codex plugin add odexis@odexis` | `$odexis:setup`; Codex asks once, when it is next started, whether to trust odexis's steps: say yes |
+| Cursor | `cursor-agent plugin marketplace add https://github.com/korpinar/odexis`, then `/plugins` to install it | `/setup` |
 
-In Codex and Cursor the tool's own approvals take the place of the protections odexis sets up in Claude Code. In Antigravity the rules on secret files hold for commands and for opening a file, and its own approvals cover the rest. Setup says so in each tool. Where odexis has automatic steps (Claude Code and Antigravity), on Windows they need Git Bash, which comes with Git; where it is missing they stay off and the tool works as it does without them.
+On Windows the automatic steps need Git Bash, which comes with Git.
 
-To update odexis there: in Antigravity run the install command again; Codex updates odexis by itself when its interactive program is started and a new release is out (if a copy stays old, run `codex plugin marketplace upgrade odexis`); in Cursor run `cursor-agent plugin marketplace remove odexis`, add the marketplace again and install odexis again from `/plugins`. Then start a new conversation. A project set up there with release 1.0.4 or later has this in its page of rules, so you can say "update odexis" and the model takes you through it.
+To update odexis in the other three: in Antigravity run the install command again; Codex updates odexis by itself when its interactive program is started and a new release is out (if a copy stays old, run `codex plugin marketplace upgrade odexis`); in Cursor run `cursor-agent plugin marketplace remove odexis`, add the marketplace again and install odexis again from `/plugins`. Then start a new conversation. A project set up there with release 1.0.4 or later has this in its page of rules, so you can say "update odexis" and the model takes you through it.
 
 ## Good to know
 

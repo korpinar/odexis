@@ -22,7 +22,7 @@ Where each kind of output goes. A folder that fits is used without asking; for a
 
 ## Records
 
-- `odexis/status.md` (loaded in every session): where we left off, the open work with a done criterion each, and corrections seen once. Keep it current as the work moves; delete finished work, Git keeps it.
+- `odexis/status.md` (loaded in every session): where we left off, the open work with a done criterion each (a step that waits for the user is open work too), and corrections seen once. Keep it current as the work moves; delete finished work, Git keeps it.
 - `odexis/decisions.md`: one row per decision (date, decision, why, status), written when the user chooses between options or settles something later work must follow. A decision is never deleted; its status changes. Search it when needed.
 - `odexis/lessons/`: one file per lesson, listed in `odexis/decisions.md`.
 - A first correction from the user goes into "Corrections" in the status file as one line: `- <date>: <what to do, in the user's words>`.
@@ -31,7 +31,7 @@ Where each kind of output goes. A folder that fits is used without asking; for a
 ## odexis
 
 - Large or unclear work (several parts or steps, or the user does not know where to start): use the `odexis:plan` skill before answering.
-- A correction that comes a second time, a format the user approves or repeats, the same text pasted a third time, or a standing request ("always do it this way"): use the `odexis:grow` skill.
+- A correction that comes a second time, a format the user approves or repeats, the same text pasted a third time, the same side job handed to a helper a second time, or a standing request ("always do it this way"): use the `odexis:grow` skill.
 - `/odexis:setup` and `/odexis:prune` are started only by the user; when asked for them in words, name the command.
 - A session-start line that says something is worth telling the user: tell them once in the conversation, with the command it names.
 - "update odexis": run `claude plugin update odexis@odexis --scope project` and suggest a new conversation.

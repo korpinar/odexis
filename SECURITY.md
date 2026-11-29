@@ -2,13 +2,13 @@
 
 ## What odexis runs on your computer
 
-odexis is text for the model (five skills) and three short Bash scripts in `plugin/hooks/`, with a small launcher beside them that only finds Bash and starts one of the three. The scripts read the project's own files and the input the tool hands them, write and tidy only small notes of their own in the tool's data folder for the plugin, and make no network connection. Nothing of odexis is copied into your project except the files setup writes after your yes.
+odexis is text for the model (five skills) and a few short Bash scripts in `plugin/hooks/`, with a small launcher beside them that only finds Bash and starts one of them. The scripts read the project's own files and the input the tool hands them, write and tidy only small notes of their own (in the tool's data folder for the plugin, or inside the project's `.git` folder where the tool gives the plugin none), ask Git for the state of the project's files, and make no network connection. Nothing of odexis is copied into your project except the files setup writes after your yes.
 
 Like every plugin, odexis runs with your own permissions. Read it before you install it; it is short.
 
 ## What its protections are, and are not
 
-The rules setup writes (being asked before work is sent, secret files kept unread, the block on writing outside the project) catch the usual ways of doing these things. They are not a security boundary: a command that reaches a secret file without naming it is not caught, and in tools other than Claude Code most of these rules are not enforced at all. The README says per tool what holds.
+The rules setup writes (being asked before work is sent, secret files kept unread, the block on writing outside the project) catch the usual ways of doing these things. They are not a security boundary: a command that reaches a secret file without naming it is not caught. In Antigravity, Codex and Cursor the rules are applied by odexis's own scripts to the commands and file calls those tools show them (in Codex the block on writing outside the project is the work of Codex's own sandbox, in its default mode), and in Cursor through a small file setup writes into the project (`.cursor/hooks.json`).
 
 ## Reporting a problem
 

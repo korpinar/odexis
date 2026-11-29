@@ -1,6 +1,6 @@
 {
   "name": "odexis",
-  "version": "1.0.7",
+  "version": "1.1.0",
   "description": "A small director for any project: the thread across conversations, safety, the project's own forms, rules that grow as the need shows. The model does the work.",
   "author": {
     "name": "the odexis authors"
@@ -21,5 +21,5 @@
     "category": "Productivity",
     "capabilities": []
   },
-  "hooks": {}
+  "hooks": "./hooks/codex.json"
 }

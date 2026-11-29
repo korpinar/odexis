@@ -14,7 +14,7 @@ Rules must not pile up. Nothing is removed before the user's yes, and a decision
    - a project skill whose job is gone. After a model change: a skill written to make up for a model's weakness is a candidate; a skill that carries a preference or a form stays;
    - a lesson or a file that is out of date;
    - an automatic step that only holds a preference, or a check that stops the work without need;
-   - a project skill, rule file or agent that lies only in a folder the tool you are running in does not read (step 3 of the `grow` skill beside this one names each tool's folders and forms; Cursor also reads the `.claude/skills/` and `.claude/agents/` of Claude Code): propose it where this tool reads it, in this tool's form (read the tool's page for that form before writing it); the original stays;
+   - a project skill, rule file or agent that lies only where one tool reads it (such as Claude Code's `.claude/skills/` alone, Cursor's `.cursor/rules/` or Antigravity's `.agents/rules/`): propose it in the place every tool finds (step 3 of the `grow` skill beside this one names it); the original stays;
    - a line in "Corrections" that never came back;
    - a record grown too large: propose splitting `odexis/decisions.md` by year once it passes about 200 rows.
 

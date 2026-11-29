@@ -1,0 +1,54 @@
+{
+  "description": "odexis in Codex: one line of facts at session start, the project's read rules applied to shell commands, and the status file kept current at the end of a reply",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/hooks/run.cmd\" session-start",
+            "commandWindows": "cmd /c \"cd /d %PLUGIN_ROOT% && hooks\\run.cmd session-start\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/hooks/run.cmd\" shell-read",
+            "commandWindows": "cmd /c \"cd /d %PLUGIN_ROOT% && hooks\\run.cmd shell-read\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/hooks/run.cmd\" stop",
+            "commandWindows": "cmd /c \"cd /d %PLUGIN_ROOT% && hooks\\run.cmd stop\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/hooks/run.cmd\" helper",
+            "commandWindows": "cmd /c \"cd /d %PLUGIN_ROOT% && hooks\\run.cmd helper\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

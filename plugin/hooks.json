@@ -9,7 +9,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "run_command|read_file|view_file",
+        "matcher": "run_command|read_file|view_file|write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
         "hooks": [
           {
             "type": "command",
@@ -24,6 +24,18 @@
         "type": "command",
         "command": "\"./hooks/run.cmd\" stop",
         "timeout": 10
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "invoke_subagent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"./hooks/run.cmd\" helper",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }

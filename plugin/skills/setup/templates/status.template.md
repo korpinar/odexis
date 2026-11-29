@@ -11,7 +11,7 @@ This file is written in English; the user's own words go in as said, in quotes.
 
 ## Where we left off
 
-{{DATE}}: odexis was set up. Nothing is in progress.
+{{DATE}}: odexis was set up. {{BEFORE_SETUP}}
 
 ## Open work
 

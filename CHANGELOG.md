@@ -2,6 +2,23 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.1.0 (2026-11-29)
+
+### New
+
+- One odexis in four tools. In Antigravity, Codex and Cursor odexis now does what it does in Claude Code: the same setup, the same thread, the same protections. The files for passwords and keys are not read, you are asked before work is sent where others can see it, and writing outside the project's folder is refused, in each of them (in Codex by Codex's own sandbox).
+- The thread no longer rests on the model remembering. When files of the project changed in a conversation and the record of where things stand did not, odexis sends the model back once, before the reply ends, to bring it up to date: what was done, what is open, and a step that waits for you.
+- What you talked about before setting odexis up is carried into the record by setup, so the next conversation knows it.
+- What the project gains in one tool works in the others. A rule, a skill or an agent is written once, where all four tools find it.
+- You only say what you want. Which of these the work needs (a rule, a skill, an agent) is odexis's thought. When the same side job is handed to a helper a second time, odexis proposes a project agent for it in one line; nothing lasting is written before your yes, and nothing is opened for a small job.
+- Every question of a plan comes with the model's recommendation. The fixed "I don't know, you decide" option is gone: when you do not know, the recommendation is applied and named.
+
+### What you need to do
+
+- Codex: after the update Codex asks once, when it is next started, whether to trust odexis's steps. Say yes ("Trust all and continue").
+- A project set up before this release that you want to open in Cursor: run setup once more. It adds the small file through which Cursor runs odexis's steps and any of odexis's lines that are missing; nothing that exists is changed.
+- Antigravity: run the install command again.
+
 ## 1.0.7 (2026-11-25)
 
 ### New

@@ -1,5 +1,5 @@
 {
-  "description": "odexis: one line of facts at session start, one fact when a correction may have come twice, and the project's read rules applied to shell commands",
+  "description": "odexis: one line of facts at session start; at the end of a reply the status file kept current, and one fact when a correction or a helper's job may have come twice; the project's read rules applied to shell commands",
   "hooks": {
     "PreToolUse": [
       {
@@ -30,6 +30,18 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.sh\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/helper.sh\"; exit 0",
             "timeout": 10
           }
         ]

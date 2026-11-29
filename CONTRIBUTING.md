@@ -26,6 +26,6 @@ claude plugin validate plugin
 
 The validators warn that Claude Code's manifest has no version. That is meant: Claude Code then treats every published change as an update.
 
-`plugin/` is the package. The other manifests, in the folders at the top level and in `plugin/`, are what the other tools read; they all use the same skills. `plugin/hooks.json` and `plugin/hooks/run.cmd` are how Antigravity starts the three scripts.
+`plugin/` is the package. The other manifests, in the folders at the top level and in `plugin/`, are what the other tools read; they all use the same skills. The scripts in `plugin/hooks/` are started by `plugin/hooks/hooks.json` in Claude Code, by `plugin/hooks.json` in Antigravity, by `plugin/hooks/codex.json` in Codex, and in Cursor by the file setup writes from `plugin/skills/setup/templates/cursor-hooks.*.json`; outside Claude Code they go through the launcher `plugin/hooks/run.cmd`.
 
 By contributing you agree that your contribution is licensed under the [MIT License](LICENSE).
