@@ -1,5 +1,5 @@
 {
-  "description": "odexis: one line of facts at session start; at the end of a reply the status file kept current and at its measure, what leaves it kept in odexis/history/, and one fact when a correction or a helper's job may have come twice; the project's read rules applied to shell commands",
+  "description": "odexis: one line of facts at session start; at the end of a reply the status file kept current and at its measure, what leaves it kept in odexis/history/, one fact when a correction or a helper's job may have come twice, and a finished plan's file closed when it was left open; the project's read rules applied to shell commands",
   "hooks": {
     "PreToolUse": [
       {

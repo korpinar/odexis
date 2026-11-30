@@ -43,6 +43,7 @@ When the tool offers a question window (a tool of its own for questions with opt
 - A short page of rules for working on this project, and a notebook that carries where we left off into the next conversation.
 - [only if the project has none yet] A short list that keeps the usual files for passwords and keys out of what is saved.
 - A small settings file so that the same protections hold if the project is opened in Cursor.
+- The folders the tools keep for themselves are kept out of sight in the file manager from the next conversation on (on Windows; elsewhere they already are), so that the top of the project shows your work.
 - [only if older instructions exist] [What is taken over from them into the page of rules.] One that is no longer needed is removed only if you say so.
 - [only if something that exists gets new lines] [What is added, one plain line each.]
 - [only if the folder keeps no history yet] From now on the folder can keep earlier states of its files, on this computer only.
@@ -73,7 +74,7 @@ Say "details" to see the names of the files and the exact lines.
   Cursor:
   - "update odexis": read odexis's address from `cursor-agent plugin marketplace list`, run `cursor-agent plugin marketplace remove odexis` and then `cursor-agent plugin marketplace add` with that address, and ask the user to install odexis again from `/plugins` in a new conversation.
   ```
-- Details, when asked: each file you will create and, for each file that exists, exactly what you will add to it, including the lines `.env`, `.env.*` and `secrets/` in `.gitignore`; the `ask` and `deny` rules of [templates/settings.template.json](templates/settings.template.json); the Git steps of step 3.
+- Details, when asked: each file you will create and, for each file that exists, exactly what you will add to it, including the lines `.env`, `.env.*` and `secrets/` in `.gitignore`; the `ask` and `deny` rules of [templates/settings.template.json](templates/settings.template.json); the Git steps of step 3; the line `odexis_tool_folders: hidden` at the top of `odexis/status.md`, and that the folders show again from the conversation after that line's value is changed to `shown`.
 
 An answer counts only for the question it was given to; a decision without an answer is asked again, never assumed. Write nothing until the user has said yes to writing. Their yes covers what the message showed.
 
@@ -95,7 +96,7 @@ Fill the templates in [templates/](templates/) and write only the files that do 
 - Project knowledge found in older instruction files is taken into `AGENTS.md`.
 - `AGENTS.md` exists: keep it; add the sections of the template it lacks.
 - `CLAUDE.md` exists: keep its content and add the two loading lines at its top if they are missing.
-- `odexis/status.md` exists: keep its content; add the `odexis_` fields it lacks to the header block at its very top (inside the block if there is one, otherwise as a new block), and the sections it lacks.
+- `odexis/status.md` exists: keep its content; add the `odexis_` fields it lacks to the header block at its very top (inside the block if there is one, otherwise as a new block), and the sections it lacks. `odexis_tool_folders` is added only when this run's message carried the line on the tools' folders; a header that has it with the value `shown` keeps that.
 - `.gitignore`: create it with the lines `.env`, `.env.*` and `secrets/`, or add to an existing one the lines it lacks. This does not depend on the commit answer.
 - `.claude/settings.json` exists: add the missing keys and list entries; never replace a value.
 - `.cursor/hooks.json` is written in every tool, also on a second run where it is missing: Cursor starts odexis's steps through it, so the project is ready when it is opened there, and no other tool reads it. Copy the template as it is. If the file exists, add the entries it lacks and keep the rest.
@@ -104,14 +105,14 @@ Fill the templates in [templates/](templates/) and write only the files that do 
 - Without a yes to short answers, leave `outputStyle` (the built-in Concise style of Claude Code) out.
 - If the folder is not a Git repository, run `git init`. If Git has no name and email here, set `git config user.name "Project"` and `git config user.email "project@localhost"` for this repository only.
 - If the commit answer is yes, make the first commit: the files setup wrote and, in a repository without commits, the project's existing files. Secret files stay out of it.
-- In `odexis/status.md`, `odexis_files` stays as the template has it: the five files a session needs in every tool. `.cursor/hooks.json` is not in it, since only Cursor reads it.
+- In `odexis/status.md`, `odexis_files` stays as the template has it: the five files a session needs in every tool. `.cursor/hooks.json` is not in it, since only Cursor reads it. `odexis_tool_folders: hidden` stays too: on Windows, where a file manager shows names that begin with a dot, odexis's step then sets the system's hidden mark on the tools' folders (never on a file) at the start of a conversation; on the other systems the line does nothing.
 
 ## 4. Hand over
 
 The reply after the writing is the form below and nothing else: no list of the files written and no account of the Git steps. Every word of it is in the user's language. In the card a bracket stands for what the user will say: in its place write, in quotes, the words a user would say for it in their language, not the bracket's own English. The two commands are written the way this tool starts them: as below in Claude Code and Antigravity; `/prune` and `/setup remove` in Cursor; `$odexis:prune` and `$odexis:setup remove` in Codex.
 
 ```markdown
-[One sentence: odexis is set up in this project.] [only if something could not be written or saved] [What, and what the user can do about it.]
+[One sentence: odexis is set up in this project.] [One sentence: from now on this folder, by its name, is the one to open.] [only if something could not be written or saved] [What, and what the user can do about it.]
 
 **What you can say from now on**
 - [undo] brings back the earlier state.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# odexis, end of a reply. Six facts, each said at most once for what it is about (the sixth once in a conversation):
+# odexis, end of a reply. Seven facts, each said at most once for what it is about (the sixth and the seventh once in a conversation):
 # 1. The thread: files of the project changed since the conversation's last settled state and
 #    odexis/status.md did not. The model goes on once and brings the status file up to date
 #    (a sentence in the start file asked for the same and was forgotten after small work).
@@ -15,12 +15,17 @@
 # 6. The header block of the status file is gone while the start file still has its odexis
 #    section (a write of the whole file dropped it and the guard before the write did not run:
 #    a change through the shell, a step that ran out of time): the model puts it back.
-# No fact but the fifth and the sixth is said from a reply that a note already continued (the thread's note is
-# often followed by a change of the status file through the shell and its commit, and the
-# history written then must not stay behind, nor a block that such a change dropped): a reply is
-# continued once, in those cases up to three times (the thread's or the size note, the sixth,
-# the fifth); the tool's own cap bounds anything beyond.
-# Before all of them it keeps what left the status file (common.sh, keep_history): the one thing
+# 7. A plan's file (odexis/plans/) whose closing is still open while "Open work" no longer names
+#    the plan (the conversation that finishes a plan has not read the plan skill; the file's own
+#    last section says how it is closed, and this is the net under it): the model closes it.
+# No fact but the fifth, the sixth and the seventh is said from a reply that a note already
+# continued (the thread's note is often followed by a change of the status file through the shell
+# and its commit, and the history written then must not stay behind, nor a block that such a
+# change dropped, nor a plan that the same reply finished): a reply is continued once, in those
+# cases up to four times (the thread's or the size note, the sixth, the fifth, the seventh). The
+# fifth has no mark of its own and comes again if a continued reply once more changes and commits
+# the status file in one command; the tool's own cap bounds that and anything beyond.
+# Before all of them it keeps what left the status file (common.sh, keep_history): the one file
 # it writes into the project, in odexis/history/.
 # It also ages the list of commands the user was asked about (shell-read.sh), so that a yes is
 # good for the reply it was given in or the next one.
@@ -48,7 +53,7 @@ if [ -n "$mark" ]; then
   elif m="$(cat "$mark" 2>/dev/null)"; m="${m//[^0-9]/}"; m="${m:-0}"; [ "$words" -lt "$m" ]; then
     echo "$words" > "$mark" 2>/dev/null   # cut down but still over: from here it is measured again
   elif ! going_on && [ "$words" -gt $((m + m / 10)) ]; then
-    size="odexis/status.md holds $words words; its measure is $MEASURE. Cut it down now, with the file tools, to what the next conversation needs: under \"Where we left off\" a line or two on where things stand, under \"Open work\" what still waits, each in as few words as it takes; the lines under \"Corrections\" stay. Delete the rest there and copy nothing by hand: odexis itself keeps every line that leaves this file, as it was, in odexis/history/."
+    size="odexis/status.md holds $words words; its measure is $MEASURE. Cut it down now, with the file tools, to what the next conversation needs: under \"Where we left off\" a line or two on where things stand, under \"Open work\" what still waits, each in as few words as it takes (a plan's line keeps the path of its file); the lines under \"Corrections\" stay. Delete the rest there and copy nothing by hand: odexis itself keeps every line that leaves this file, as it was, in odexis/history/."
   fi
 fi
 say_size() { echo "$words" > "$mark" 2>/dev/null; }
@@ -110,6 +115,38 @@ fi
 if [ -n "$late" ]; then   # also from a continued reply: it does not come again when the model only commits, since nothing leaves the file then
   go_on "odexis: lines left odexis/status.md in this reply and the file was committed before odexis could keep them. They are now in odexis/history/, and that file is added to Git: commit it now, by itself. Your reply to the user stands as it is: repeat none of it, and say nothing of this note."
   exit 0
+fi
+
+# --- 7. a plan's file whose closing is still open, while "Open work" no longer names the plan
+# Also from a continued reply (the reply that finishes a plan is mostly one the thread's note
+# continued), once in a conversation. Only where a plan exists, and only the twenty files changed
+# last are looked at, in one search, so the cost does not grow with the years' plans (a plan left
+# open behind twenty newer ones is not spoken of). A plan is named by its file's whole path.
+# Like the second and the third fact it needs the conversation's name and a place for the step's
+# notes, and is not said where the tool gives neither. The search is made only when the status
+# file or the number of plan files is another than at the last search of this conversation, so a
+# reply that changed neither starts no program here (one, for the status file's checksum, in a
+# folder without a Git history, where the thread's part has not taken it).
+psaid="$data/sessions/$sid.plansaid"
+plook="$data/sessions/$sid.planlook"
+pkey=""; pold=""
+if [ -d "$proj/odexis/plans" ] && [ ! -f "$psaid" ]; then
+  set -- "$proj"/odexis/plans/*.md
+  [ -e "$1" ] || set --   # no plan file: the pattern itself is not a file
+  pkey="${st:-$(cksum < "$status")} $#"
+  [ -f "$plook" ] && IFS= read -r pold < "$plook"
+fi
+if [ -n "$pkey" ] && [ "$pkey" != "$pold" ]; then
+  printf '%s\n' "$pkey" > "$plook" 2>/dev/null
+  open_work="$(awk '/^## /{on=($0 ~ /^## Open work/)} on' "$status")"
+  open_plan="$(cd "$proj/odexis/plans" 2>/dev/null && ls -t -- *.md 2>/dev/null | head -n 20 | tr '\n' '\0' | xargs -0 grep -l '^[[:space:]]*(open)' -- 2>/dev/null |
+    while IFS= read -r f; do
+      case "$open_work" in *"odexis/plans/$f"*) ;; *) printf '%s' "$f"; break ;; esac
+    done)"
+  if [ -n "$open_plan" ] && : > "$psaid"; then
+    go_on "odexis: the closing of odexis/plans/$open_plan is still open, and \"Open work\" in odexis/status.md no longer names that file. If the plan has ended, finished or given up, close it now as the last section of its file says; if it has not, put its line back into \"Open work\", with the file's path in it. If the project commits its work, commit what you change. Your reply to the user stands as it is: repeat none of it, and say nothing of this note."
+    exit 0
+  fi
 fi
 
 # --- 2 and 3. a helper's job, or a correction, that may have come twice

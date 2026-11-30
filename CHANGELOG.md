@@ -2,6 +2,26 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.3.0 (2026-11-30)
+
+### New
+
+- Every plan is kept as a file. When you approve a plan for a large job, it is written to a file of its own (`odexis/plans/`, named by its date and a short name), as you approved it. The record of where things stand, which every conversation reads, holds only the plan's name and what is still open. When the job ends, the file gets its closing: what the result was and what changed on the way. You can open a plan months later and see what was agreed and how it ended.
+- A plan starts with what the thing is for. If you have not said why you want something, that is the first question, asked openly, before the choices. The answer settles many small things you would not think to mention.
+- A project can gain many kinds of job and stay light. A way of working that belongs to one folder's job (a form for its outputs, a check) is now kept in that folder and comes into a conversation only when work is done there. Before, every such skill cost every conversation a little, whatever it was about.
+- After setup you are told which folder to open from now on: the one odexis was set up in.
+- On Windows the top of the project shows your work. The folders the tools keep for themselves (`.claude`, `.agents`, `.cursor`, `.codex`) are kept out of sight in the file manager. Nothing in them changes and the tools read them as before; on macOS and Linux a file manager already hides such names. Setup tells you this before it writes.
+
+### Fixed
+
+- The reminders that `/odexis:prune` was last run more than three months ago, or that the model is another one than at the last pruning, came in every new conversation until you pruned. Each now comes once and then again only after thirty days (the one about the model also when the model is yet another one).
+- When the table of decisions is split by year at pruning, the earlier years now have a named place (`odexis/decisions/`), and the page of rules says to search there too. Before, the place was left to the moment.
+
+### What you need to do
+
+- A project set up before this release: nothing. It works as before. Its first plan made after the update gets a file. A skill that already lies at the top stays valid; the next time you run `/odexis:prune`, moving it into its job's folder is proposed, and so is keeping the tools' folders out of sight on Windows (running setup again offers that too).
+- Antigravity: run the install command again (the README's table of the four tools has it). In Cursor and Codex nothing new has to be approved: no step was added.
+
 ## 1.2.0 (2026-11-30)
 
 ### New

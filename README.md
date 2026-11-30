@@ -36,10 +36,10 @@ These are the words of real sessions in an example project, not edited. In your 
 
 ## What it keeps steady
 
-- **The thread.** A new conversation continues where the last one stopped: what was talked about, what was done, what is open (a step that waits for you included) and what you corrected are on record. When work was done and the record was not brought up to date, odexis sends the model back to do it before the reply ends. The record stays short by itself: what leaves it is kept, as it was, in a history beside it, where a search finds it when a task needs the past. You are not told to clean up and have no command to run for it.
+- **The thread.** A new conversation continues where the last one stopped: what was talked about, what was done, what is open (a step that waits for you included) and what you corrected are on record. When work was done and the record was not brought up to date, odexis sends the model back to do it before the reply ends. The record stays short by itself: what leaves it is kept, as it was, in a history beside it, where a search finds it when a task needs the past. You are not told to clean up and have no command to run for it. A large job gets a plan that you approve before anything changes; the plan is kept as a file of its own, and when the job ends the file says how it ended.
 - **Safety.** You are asked before work goes where others can see it (sending, publishing), secret files are not read, the file tools cannot write outside the project, and with your permission every change is saved in Git and can be brought back.
 - **Form.** A format you approved stays the same, on the first page and on the ninety-ninth.
-- **Growth.** The project gains its own rules, skills and agents as the need shows, and what no longer helps is pruned. A second kind of job in the same project gets its rules in its own folder, read only when work is done there. You only say what you want: which of these the work needs is odexis's thought, and you see one line before anything lasting is written.
+- **Growth.** The project gains its own rules, skills and agents as the need shows, and what no longer helps is pruned. A second kind of job in the same project gets its rules and its skills in its own folder, read only when work is done there, so the project can gain many kinds of job without every conversation carrying all of them. You only say what you want: which of these the work needs is odexis's thought, and you see one line before anything lasting is written.
 
 The project can be a thesis, a menu, a site, an exam or a workbook. Setup speaks in plain words and asks three short questions.
 
@@ -56,7 +56,7 @@ claude plugin install odexis@odexis --scope project
 
 Then type `/odexis:setup`. If the command is not recognized yet, type `/reload-plugins`, or restart Claude Code.
 
-Setup asks its three short questions, then tells you what it understood and what it will add, and writes only after your yes. After that you can simply say:
+Setup asks its three short questions, then tells you what it understood and what it will add, and writes only after your yes. Its reply names the folder to open from now on: the one you set it up in. After that you can simply say:
 
 - "undo" to bring back the earlier state,
 - "where did we leave off" in a new conversation,
@@ -70,7 +70,7 @@ Like every plugin, odexis runs with your own permissions on your computer, and w
 
 ## What it is
 
-odexis is five skills and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, `.cursor/hooks.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. As the work goes on, odexis's steps write one more thing: the history (`odexis/history/`, what left the record of where things stand), which they also add to the project's next saved state. Updating odexis never touches your project's files.
+odexis is five skills and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, `.cursor/hooks.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. As the work goes on, odexis's steps write one more thing: the history (`odexis/history/`, what left the record of where things stand), which they also add to the project's next saved state. An approved plan is written by the model into `odexis/plans/`. On Windows, where a file manager shows names that begin with a dot, the steps also set the system's hidden mark on the folders the tools keep for themselves (`.claude` and the like; never on a file), so that the top of the project shows your work; the mark changes nothing in the folders, and it is taken off when its line (`odexis_tool_folders`) at the top of `odexis/status.md` is deleted or its value changed to `shown`, or when `/odexis:setup remove` is run. Updating odexis never touches your project's files.
 
 | Part | Who starts it |
 |---|---|
@@ -83,6 +83,7 @@ odexis is five skills and a few small automatic steps. Setup writes a first form
 | The record brought up to date when work was done without it, and shortened when it has grown too long | The tool |
 | Every line that leaves the record kept in the history (`odexis/history/`); a rewrite of the record that would drop the lines odexis reads at its top stopped | The tool |
 | One fact when a correction, or a job given to a helper, may have come twice | The tool |
+| A finished plan closed in its own file when the model left it open | The tool |
 | The project's rules on secret files applied to shell commands too | The tool |
 | In Antigravity, Codex and Cursor: the project's rules on asking before sending and on writing outside the project (in Codex the second is the work of Codex's own sandbox) | The tool |
 
