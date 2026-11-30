@@ -1,5 +1,5 @@
 #!/bin/bash
-# odexis, end of a reply. Three facts, each said at most once for what it is about:
+# odexis, end of a reply. Six facts, each said at most once for what it is about (the sixth once in a conversation):
 # 1. The thread: files of the project changed since the conversation's last settled state and
 #    odexis/status.md did not. The model goes on once and brings the status file up to date
 #    (a sentence in the start file asked for the same and was forgotten after small work).
@@ -7,17 +7,57 @@
 #    holds two or more corrections (the only case in which one may have come twice).
 # 3. Two or more helpers were started in the conversation (the only case in which the same side
 #    job may have been handed to a helper twice).
+# 4. The status file holds more words than its measure, and a tenth more than when this was last
+#    said (so a file that the model cut down as far as the work allows is not spoken of again
+#    until it has grown further). Said together with fact 1 when both hold.
+# 5. Lines left the status file and the file was committed in the same shell command, so they
+#    could be kept only now: the model commits the month's history file (already added to Git).
+# 6. The header block of the status file is gone while the start file still has its odexis
+#    section (a write of the whole file dropped it and the guard before the write did not run:
+#    a change through the shell, a step that ran out of time): the model puts it back.
+# No fact but the fifth and the sixth is said from a reply that a note already continued (the thread's note is
+# often followed by a change of the status file through the shell and its commit, and the
+# history written then must not stay behind, nor a block that such a change dropped): a reply is
+# continued once, in those cases up to three times (the thread's or the size note, the sixth,
+# the fifth); the tool's own cap bounds anything beyond.
+# Before all of them it keeps what left the status file (common.sh, keep_history): the one thing
+# it writes into the project, in odexis/history/.
 # It also ages the list of commands the user was asked about (shell-read.sh), so that a yes is
 # good for the reply it was given in or the next one.
-# It writes nothing into the project's files; its own notes live in the plugin's data folder, or
-# in the project's .git folder where the tool gives the plugin none.
+# Its own notes live in the plugin's data folder, or in the project's .git folder where the tool
+# gives the plugin none.
 input="$(cat)"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
 . "$(dirname "$0")/common.sh"
 status="$proj/odexis/status.md"
 [ -f "$status" ] || exit 0
-[ -n "$data" ] || exit 0
-[ -n "$sid" ] || exit 0
+keep_history
+# Kept only now, and the status file is already committed (it was changed and committed in one
+# shell command, where no step runs in between): the month's file would stay behind the commit.
+late=""
+if [ "${kept:-0}" -gt 0 ] && [ -n "$added" ] && git -C "$proj" ls-files --error-unmatch odexis/status.md >/dev/null 2>&1 &&
+   [ -z "$(git -C "$proj" status --porcelain -- odexis/status.md 2>/dev/null)" ]; then
+  late=1
+fi
+# The size of the status file: $size is the sentence to say, empty when there is nothing to say.
+size=""
+words=$(wc -w < "$status" | tr -d ' ')
+if [ -n "$mark" ]; then
+  if [ "${words:-0}" -le "$MEASURE" ]; then
+    rm -f "$mark" 2>/dev/null
+  elif m="$(cat "$mark" 2>/dev/null)"; m="${m//[^0-9]/}"; m="${m:-0}"; [ "$words" -lt "$m" ]; then
+    echo "$words" > "$mark" 2>/dev/null   # cut down but still over: from here it is measured again
+  elif ! going_on && [ "$words" -gt $((m + m / 10)) ]; then
+    size="odexis/status.md holds $words words; its measure is $MEASURE. Cut it down now, with the file tools, to what the next conversation needs: under \"Where we left off\" a line or two on where things stand, under \"Open work\" what still waits, each in as few words as it takes; the lines under \"Corrections\" stay. Delete the rest there and copy nothing by hand: odexis itself keeps every line that leaves this file, as it was, in odexis/history/."
+  fi
+fi
+say_size() { echo "$words" > "$mark" 2>/dev/null; }
+END=" If the project commits at the end of each piece of work, commit the status file too (a history file that odexis has added to Git goes with that commit). Your reply to the user stands as it is: repeat none of it, and say nothing of this note."
+[ -n "$late" ] && END=" The month's file under odexis/history/ is added to Git and not yet committed: commit it too.$END"
+if [ -z "$data" ] || [ -z "$sid" ]; then
+  [ -n "$size" ] && { say_size; go_on "odexis: $size$END"; }
+  exit 0
+fi
 mkdir -p "$data/sessions" 2>/dev/null
 # A command the user was asked about passes in this reply or the next one, not later.
 if ! going_on; then
@@ -40,13 +80,36 @@ if [ -n "$work" ]; then
         printf '%s\n%s\n' "$work" "$st" > "$wfile" 2>/dev/null   # settled: brought up to date, asked once already, or this reply was itself sent on by a note
       else
         printf '%s\n' "$work" > "$nfile" 2>/dev/null
-        go_on "odexis: files of this project changed in this conversation and odexis/status.md did not. Bring odexis/status.md up to date now, with the file tools: \"Where we left off\" says in a line or two where things stand (replace what is stale), \"Open work\" loses what is finished and gains what still waits, a step only the user can do included. If the project commits at the end of each piece of work, commit the status file too. Your reply to the user stands as it is: repeat none of it, and say nothing of this note."
+        [ -n "$size" ] && say_size
+        go_on "odexis: files of this project changed in this conversation and odexis/status.md did not. Bring odexis/status.md up to date now, with the file tools: \"Where we left off\" says in a line or two where things stand (replace what is stale), \"Open work\" loses what is finished and gains what still waits, a step only the user can do included.${size:+ Also: $size}$END"
         exit 0
       fi
     elif [ "$st" != "$bst" ]; then
       printf '%s\n%s\n' "$work" "$st" > "$wfile" 2>/dev/null
     fi
   fi
+fi
+
+# --- 4. the size of the status file
+if [ -n "$size" ]; then
+  say_size
+  go_on "odexis: $size$END"
+  exit 0
+fi
+
+# --- 6. the header block is gone
+latetxt=""; [ -n "$late" ] && latetxt=", together with this month's file under odexis/history/, which is added to Git and not yet committed"
+if [ -n "$lost" ] && [ ! -f "$data/sessions/$sid.headsaid" ] && : > "$data/sessions/$sid.headsaid"; then
+  go_on "odexis: the header block at the very top of odexis/status.md is gone (the import does not show it, so a rewrite of the file drops it). Put these lines back at its very top, as they are, with an empty line after them, and commit the file if the project commits its work$latetxt:
+$lost
+Your reply to the user stands as it is: repeat none of it, and say nothing of this note."
+  exit 0
+fi
+
+# --- 5. the history written after the commit
+if [ -n "$late" ]; then   # also from a continued reply: it does not come again when the model only commits, since nothing leaves the file then
+  go_on "odexis: lines left odexis/status.md in this reply and the file was committed before odexis could keep them. They are now in odexis/history/, and that file is added to Git: commit it now, by itself. Your reply to the user stands as it is: repeat none of it, and say nothing of this note."
+  exit 0
 fi
 
 # --- 2 and 3. a helper's job, or a correction, that may have come twice

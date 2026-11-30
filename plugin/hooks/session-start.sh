@@ -1,6 +1,7 @@
 #!/bin/bash
-# odexis, session start: reports facts about the project's odexis files. It gives no orders and
-# changes no file of the project. Silent in a project that has nothing to do with odexis.
+# odexis, session start: reports facts about the project's odexis files and gives no orders. The one
+# thing it writes: what left the status file since the last look is kept in odexis/history/. Silent
+# in a project that has nothing to do with odexis.
 input="$(cat)"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
 . "$(dirname "$0")/common.sh"
@@ -32,6 +33,7 @@ if [ ! -f "$status" ]; then
   say "odexis: odexis/status.md is missing; CLAUDE.md still loads it."
   exit 0
 fi
+keep_history   # what left the status file between two conversations (an edit by hand, another tool) is kept too
 
 # A fact that is worth telling the user is given once in a conversation: a session that is
 # resumed or compacted starts again and would bring the same sentence back, and the model told
@@ -48,9 +50,6 @@ fact() {
 }
 out="odexis: odexis/status.md was last changed on $(date -r "$status" +%Y-%m-%d 2>/dev/null || stat -f %Sm -t %Y-%m-%d "$status" 2>/dev/null)."
 
-lines=$(cat "$proj/AGENTS.md" "$status" 2>/dev/null | wc -l | tr -d ' ')
-[ "${lines:-0}" -ge 200 ] && fact "AGENTS.md and odexis/status.md together have $lines lines; the measure is under 200. This is worth telling the user once: $PRUNE (started by the user) brings it down."
-
 # Header fields, between the first two --- lines of the status file.
 # A carriage return or a byte-order mark must not hide the header.
 head_block="$(tr -d '\r' < "$status" | awk 'NR==1{sub(/^\357\273\277/,"")} NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} NR>1{print}')"
@@ -59,7 +58,7 @@ pruned="$(field odexis_pruned)"
 files="$(field odexis_files)"
 pmodel="$(field odexis_model)"
 if [ -z "$pruned$files$pmodel$(field odexis_installed)" ]; then
-  fact "The status header has no odexis fields, so only the date and the length could be measured; $SETUP (started by the user) adds them."
+  fact "The status header has no odexis fields, so only the date could be told; $SETUP (started by the user) adds them."
 else
   missing=""
   old_ifs="$IFS"; IFS=','

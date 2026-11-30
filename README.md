@@ -36,10 +36,10 @@ These are the words of real sessions in an example project, not edited. In your 
 
 ## What it keeps steady
 
-- **The thread.** A new conversation continues where the last one stopped: what was talked about, what was done, what is open (a step that waits for you included) and what you corrected are on record. When work was done and the record was not brought up to date, odexis sends the model back to do it before the reply ends.
+- **The thread.** A new conversation continues where the last one stopped: what was talked about, what was done, what is open (a step that waits for you included) and what you corrected are on record. When work was done and the record was not brought up to date, odexis sends the model back to do it before the reply ends. The record stays short by itself: what leaves it is kept, as it was, in a history beside it, where a search finds it when a task needs the past. You are not told to clean up and have no command to run for it.
 - **Safety.** You are asked before work goes where others can see it (sending, publishing), secret files are not read, the file tools cannot write outside the project, and with your permission every change is saved in Git and can be brought back.
 - **Form.** A format you approved stays the same, on the first page and on the ninety-ninth.
-- **Growth.** The project gains its own rules, skills and agents as the need shows, and what no longer helps is pruned. You only say what you want: which of these the work needs is odexis's thought, and you see one line before anything lasting is written.
+- **Growth.** The project gains its own rules, skills and agents as the need shows, and what no longer helps is pruned. A second kind of job in the same project gets its rules in its own folder, read only when work is done there. You only say what you want: which of these the work needs is odexis's thought, and you see one line before anything lasting is written.
 
 The project can be a thesis, a menu, a site, an exam or a workbook. Setup speaks in plain words and asks three short questions.
 
@@ -70,7 +70,7 @@ Like every plugin, odexis runs with your own permissions on your computer, and w
 
 ## What it is
 
-odexis is five skills and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, `.cursor/hooks.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. Updating odexis never touches your project's files.
+odexis is five skills and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, `.cursor/hooks.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. As the work goes on, odexis's steps write one more thing: the history (`odexis/history/`, what left the record of where things stand), which they also add to the project's next saved state. Updating odexis never touches your project's files.
 
 | Part | Who starts it |
 |---|---|
@@ -80,7 +80,8 @@ odexis is five skills and a few small automatic steps. Setup writes a first form
 | Growing a rule, a form, a skill or an agent | The model, when a correction, a format or a side job repeats |
 | Preparing a report to odexis's makers | The model, when you ask for it |
 | One line of facts at the start of a session | The tool |
-| The record brought up to date when work was done without it | The tool |
+| The record brought up to date when work was done without it, and shortened when it has grown too long | The tool |
+| Every line that leaves the record kept in the history (`odexis/history/`); a rewrite of the record that would drop the lines odexis reads at its top stopped | The tool |
 | One fact when a correction, or a job given to a helper, may have come twice | The tool |
 | The project's rules on secret files applied to shell commands too | The tool |
 | In Antigravity, Codex and Cursor: the project's rules on asking before sending and on writing outside the project (in Codex the second is the work of Codex's own sandbox) | The tool |

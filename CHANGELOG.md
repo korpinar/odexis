@@ -2,6 +2,27 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.2.0 (2026-11-30)
+
+### New
+
+- The record of where things stand stays short by itself. Before, it could grow for weeks until odexis told you to run the clean-up command. Now, when it has grown too long, the model shortens it at the end of a reply to what the next conversation needs. You get no message about it and have nothing to run.
+- Nothing that leaves the record is lost. Every line taken out of it is kept, word for word, in a history beside it (`odexis/history/`, one file a month). odexis does this itself, so it does not depend on the model remembering. When a task needs something of the past ("why did we decide that?", "what was the first price?"), the model searches the history for a word instead of reading it.
+- A second kind of job in the same project gets its own place. When the project gains a rule that holds only for the work kept in one folder, the rule goes into that folder and is read only when work is done there, so the page of rules that every conversation reads does not grow with every job. You see one line before it is written.
+- A reply that calls work done ends with a plain verdict: done and nothing missing, or what is missing. What the model can try or check itself it does before saying so, instead of listing it for you.
+
+### Fixed
+
+- When the model rewrote the record of where things stand, it could drop the few lines at its top that odexis reads, and the next conversation then said the project was only half set up. Such a rewrite is now stopped and done again with those lines, and if they are lost all the same, the model puts them back at the end of the reply.
+- You are no longer told at the start of a conversation that the project's notes have grown too long: they are kept short instead. The reminder that `/odexis:prune` was last run more than three months ago stays.
+
+### What you need to do
+
+- A project set up before this release: nothing. Its record is shortened in the first conversation after the update, and what leaves it is kept in the history. Its page of rules keeps the lines it has; the new ones (the plain verdict, the history, how to look back) are proposed the next time you run `/odexis:prune`.
+- A project that you open in Cursor: run setup once more. It adds two entries to the small file through which Cursor runs odexis's steps; nothing that exists is changed.
+- Antigravity: run the install command again. Codex asks once more whether to trust odexis's steps, because one step is new: say yes.
+- Open a project at the folder odexis was set up in. If you open a folder inside it by itself, Claude Code does not load odexis there: the project's rules are still read, but odexis's steps and protections are off.
+
 ## 1.1.0 (2026-11-29)
 
 ### New

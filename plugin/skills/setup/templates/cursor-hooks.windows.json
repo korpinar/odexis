@@ -20,6 +20,10 @@
       {
         "matcher": "Write",
         "command": "powershell -NoProfile -ExecutionPolicy Bypass -Command '[Console]::InputEncoding = [Text.UTF8Encoding]::new($false); $OutputEncoding = [Text.UTF8Encoding]::new($false); [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $d = Get-ChildItem $HOME/.cursor/plugins/cache/odexis/odexis -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1; if ($d) { $input | & (Join-Path $d.FullName plugin/hooks/run.cmd) shell-read }'"
+      },
+      {
+        "matcher": "Write",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -Command '[Console]::InputEncoding = [Text.UTF8Encoding]::new($false); $OutputEncoding = [Text.UTF8Encoding]::new($false); [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $d = Get-ChildItem $HOME/.cursor/plugins/cache/odexis/odexis -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1; if ($d) { $input | & (Join-Path $d.FullName plugin/hooks/run.cmd) header }'"
       }
     ],
     "stop": [
@@ -30,6 +34,12 @@
     "subagentStop": [
       {
         "command": "powershell -NoProfile -ExecutionPolicy Bypass -Command '[Console]::InputEncoding = [Text.UTF8Encoding]::new($false); $OutputEncoding = [Text.UTF8Encoding]::new($false); [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $d = Get-ChildItem $HOME/.cursor/plugins/cache/odexis/odexis -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1; if ($d) { $input | & (Join-Path $d.FullName plugin/hooks/run.cmd) helper }'"
+      }
+    ],
+    "postToolUse": [
+      {
+        "matcher": "Write",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -Command '[Console]::InputEncoding = [Text.UTF8Encoding]::new($false); $OutputEncoding = [Text.UTF8Encoding]::new($false); [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $d = Get-ChildItem $HOME/.cursor/plugins/cache/odexis/odexis -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1; if ($d) { $input | & (Join-Path $d.FullName plugin/hooks/run.cmd) kept }'"
       }
     ]
   }

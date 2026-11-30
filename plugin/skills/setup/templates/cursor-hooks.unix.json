@@ -20,6 +20,10 @@
       {
         "matcher": "Write",
         "command": "d=$(ls -td \"$HOME\"/.cursor/plugins/cache/odexis/odexis/*/ 2>/dev/null | head -n 1); [ -n \"$d\" ] && sh \"$d\"plugin/hooks/run.cmd shell-read || true"
+      },
+      {
+        "matcher": "Write",
+        "command": "d=$(ls -td \"$HOME\"/.cursor/plugins/cache/odexis/odexis/*/ 2>/dev/null | head -n 1); [ -n \"$d\" ] && sh \"$d\"plugin/hooks/run.cmd header || true"
       }
     ],
     "stop": [
@@ -30,6 +34,12 @@
     "subagentStop": [
       {
         "command": "d=$(ls -td \"$HOME\"/.cursor/plugins/cache/odexis/odexis/*/ 2>/dev/null | head -n 1); [ -n \"$d\" ] && sh \"$d\"plugin/hooks/run.cmd helper || true"
+      }
+    ],
+    "postToolUse": [
+      {
+        "matcher": "Write",
+        "command": "d=$(ls -td \"$HOME\"/.cursor/plugins/cache/odexis/odexis/*/ 2>/dev/null | head -n 1); [ -n \"$d\" ] && sh \"$d\"plugin/hooks/run.cmd kept || true"
       }
     ]
   }

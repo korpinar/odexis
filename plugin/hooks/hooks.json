@@ -1,5 +1,5 @@
 {
-  "description": "odexis: one line of facts at session start; at the end of a reply the status file kept current, and one fact when a correction or a helper's job may have come twice; the project's read rules applied to shell commands",
+  "description": "odexis: one line of facts at session start; at the end of a reply the status file kept current and at its measure, what leaves it kept in odexis/history/, and one fact when a correction or a helper's job may have come twice; the project's read rules applied to shell commands",
   "hooks": {
     "PreToolUse": [
       {
@@ -8,6 +8,17 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/shell-read.sh\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Write(odexis/status.md)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/header.sh\"; exit 0",
             "timeout": 10
           }
         ]
@@ -42,6 +53,23 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/helper.sh\"; exit 0",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(odexis/status.md)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kept.sh\"; exit 0",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Write(odexis/status.md)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kept.sh\"; exit 0",
             "timeout": 10
           }
         ]

@@ -2,7 +2,7 @@
 
 ## What odexis runs on your computer
 
-odexis is text for the model (five skills) and a few short Bash scripts in `plugin/hooks/`, with a small launcher beside them that only finds Bash and starts one of them. The scripts read the project's own files and the input the tool hands them, write and tidy only small notes of their own (in the tool's data folder for the plugin, or inside the project's `.git` folder where the tool gives the plugin none), ask Git for the state of the project's files, and make no network connection. Nothing of odexis is copied into your project except the files setup writes after your yes.
+odexis is text for the model (five skills) and a few short Bash scripts in `plugin/hooks/`, with a small launcher beside them that only finds Bash and starts one of them. The scripts read the project's own files and the input the tool hands them, write and tidy small notes of their own (in the tool's data folder for the plugin, or inside the project's `.git` folder), ask Git for the state of the project's files, and make no network connection. Into the project itself they write one thing: the history (`odexis/history/`, one file a month), where every line that leaves the project's record of where things stand is kept as it was; they add that one file to Git's index, so that your next commit takes it, and they make no commit themselves. Nothing else of odexis is copied into your project except the files setup writes after your yes.
 
 Like every plugin, odexis runs with your own permissions. Read it before you install it; it is short.
 

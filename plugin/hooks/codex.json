@@ -1,5 +1,5 @@
 {
-  "description": "odexis in Codex: one line of facts at session start, the project's read rules applied to shell commands, and the status file kept current at the end of a reply",
+  "description": "odexis in Codex: one line of facts at session start, the project's read rules applied to shell commands, and the status file kept current at the end of a reply; what leaves the status file kept in odexis/history/",
   "hooks": {
     "SessionStart": [
       {
@@ -48,6 +48,19 @@
             "timeout": 10
           }
         ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/hooks/run.cmd\" kept",
+            "commandWindows": "cmd /c \"cd /d %PLUGIN_ROOT% && hooks\\run.cmd kept\"",
+            "timeout": 10
+          }
+        ],
+        "matcher": "Edit|Write"
       }
     ]
   }

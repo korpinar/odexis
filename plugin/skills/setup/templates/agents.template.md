@@ -17,13 +17,15 @@ Where each kind of output goes. A folder that fits is used without asking; for a
 - When you tell the user that work was saved, say it in plain words: no commit hash and no Git warning unless they ask.
 - A reported bug: first build the check that shows it and see it fail, then fix it and see it pass; report both. If no check can be built, say so.
 - A tool or service the project needs is proposed when it is needed, with what it costs: the price from its own page, a cheaper option beside it, and what leaves this computer.
-- When you call a piece of work done: say what the user can open to see the result and what they should see there (where there is nothing to open, what your own check showed), and what you did not try.
+- When you call a piece of work done: say what the user can open to see the result and what they should see there (where there is nothing to open, what your own check showed), and end with a plain verdict: done and nothing missing, or what is missing. What you can try or check yourself is done before you say so, not listed for the user.
 - A report you compile from sources for the user to decide on (counts, claims): before you tell the user what it says, have a new subagent (not a fork: one that has not seen this conversation) compare the report with its sources, in one round; tell it to report only what is wrong or not in the sources, not style. Until its answer is back, tell the user nothing of the report's content. Then fix what you confirm in the sources, and tell the user in a sentence what the comparison found.
 
 ## Records
 
-- `odexis/status.md` (loaded in every session): where we left off, the open work with a done criterion each (a step that waits for the user is open work too), and corrections seen once. Keep it current as the work moves; delete finished work, Git keeps it.
-- `odexis/decisions.md`: one row per decision (date, decision, why, status), written when the user chooses between options or settles something later work must follow. A decision is never deleted; its status changes. Search it when needed.
+- `odexis/status.md` (loaded in every session): where we left off, the open work with a done criterion each (a step that waits for the user is open work too), and corrections seen once. Keep it current as the work moves, and short: delete or replace there what is finished or stale. odexis itself keeps every line that leaves this file.
+- `odexis/history/` (not loaded; odexis writes it itself and, where the project keeps a Git history, adds it to the next commit: nothing there is done by hand): what left the status file, as it was, one file per month.
+- When a task needs something of the past: search `odexis/decisions.md` and `odexis/history/` for a word, in English as the records are; when a word brings nothing, try another word for the same thing and an earlier name of it before saying there is no record. Do not read these files whole.
+- `odexis/decisions.md`: one row per decision (date, decision, why, status), newest last, written when the user chooses between options or settles something later work must follow. A decision is never deleted; its status changes.
 - `odexis/lessons/`: one file per lesson, listed in `odexis/decisions.md`.
 - A first correction from the user goes into "Corrections" in the status file as one line: `- <date>: <what to do, in the user's words>`.
 - Project knowledge goes into these files, not into the tool's own memory.

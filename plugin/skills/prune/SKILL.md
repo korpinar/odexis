@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Rules must not pile up. Nothing is removed before the user's yes, and a decision is never deleted. Write every message to the user in the conversation language (the "Language" line of the start file), also when their message is only this command.
 
-1. **Look.** In Claude Code, if you can start its own audits (`/doctor`, `/doctor prompt-audit`, `/skill-doctor`), use them; if not, name them for the user to run. In every tool, read the files yourself: `AGENTS.md`, `odexis/`, and the project's own skills, agents, rule files, automatic steps and ask and deny rules in each of the folders `.claude/`, `.agents/`, `.codex/` and `.cursor/` that exists.
+1. **Look.** In Claude Code, if you can start its own audits (`/doctor`, `/doctor prompt-audit`, `/skill-doctor`), use them; if not, name them for the user to run. In every tool, read the files yourself: `AGENTS.md`, the `AGENTS.md` of each folder that the map names as having rules of its own, `odexis/` (but not `odexis/history/`, which is only searched and never pruned), and the project's own skills, agents, rule files, automatic steps and ask and deny rules in each of the folders `.claude/`, `.agents/`, `.codex/` and `.cursor/` that exists.
 2. **Collect the candidates**, each with its reason:
    - a line in `AGENTS.md` that points to something that no longer exists, repeats what the project itself shows, was written for a weakness of an earlier model, or is no longer followed by the work;
    - a project skill whose job is gone. After a model change: a skill written to make up for a model's weakness is a candidate; a skill that carries a preference or a form stays;
