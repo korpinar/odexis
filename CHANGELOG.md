@@ -2,6 +2,16 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.3.1 (2026-11-30)
+
+### Fixed
+
+- On macOS, with the Bash that comes with the system (an old one), the step at the end of a reply read the part that looks after an open plan wrongly. In a project that has the folder for plans it sent the model a broken note once in a conversation. It now reads the same in the old and the new Bash. Nothing else changed.
+
+### What you need to do
+
+- Update odexis. A project needs nothing.
+
 ## 1.3.0 (2026-11-30)
 
 ### New

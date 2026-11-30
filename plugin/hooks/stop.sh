@@ -139,10 +139,15 @@ fi
 if [ -n "$pkey" ] && [ "$pkey" != "$pold" ]; then
   printf '%s\n' "$pkey" > "$plook" 2>/dev/null
   open_work="$(awk '/^## /{on=($0 ~ /^## Open work/)} on' "$status")"
-  open_plan="$(cd "$proj/odexis/plans" 2>/dev/null && ls -t -- *.md 2>/dev/null | head -n 20 | tr '\n' '\0' | xargs -0 grep -l '^[[:space:]]*(open)' -- 2>/dev/null |
-    while IFS= read -r f; do
-      case "$open_work" in *"odexis/plans/$f"*) ;; *) printf '%s' "$f"; break ;; esac
-    done)"
+  # The list is taken first and walked outside the $( ): an old bash (3.2, as macOS ships it)
+  # reads the ")" of a case pattern inside a command substitution as its end.
+  open_list="$(cd "$proj/odexis/plans" 2>/dev/null && ls -t -- *.md 2>/dev/null | head -n 20 | tr '\n' '\0' | xargs -0 grep -l '^[[:space:]]*(open)' -- 2>/dev/null)"
+  open_plan=""; nl=$'\n'; rest="$open_list$nl"
+  while [ -n "$rest" ]; do
+    f="${rest%%"$nl"*}"; rest="${rest#*"$nl"}"
+    [ -n "$f" ] || continue
+    case "$open_work" in *"odexis/plans/$f"*) ;; *) open_plan="$f"; break ;; esac
+  done
   if [ -n "$open_plan" ] && : > "$psaid"; then
     go_on "odexis: the closing of odexis/plans/$open_plan is still open, and \"Open work\" in odexis/status.md no longer names that file. If the plan has ended, finished or given up, close it now as the last section of its file says; if it has not, put its line back into \"Open work\", with the file's path in it. If the project commits its work, commit what you change. Your reply to the user stands as it is: repeat none of it, and say nothing of this note."
     exit 0
