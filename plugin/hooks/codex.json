@@ -1,5 +1,5 @@
 {
-  "description": "odexis in Codex: one line of facts at session start, the project's read rules applied to shell commands, and the status file kept current at the end of a reply; what leaves the status file kept in odexis/history/",
+  "description": "odexis in Codex: one line of facts at session start (and a status header that was lost put back once), the project's read rules applied to shell commands, and the status file kept current at the end of a reply; what leaves the status file kept in odexis/history/",
   "hooks": {
     "SessionStart": [
       {

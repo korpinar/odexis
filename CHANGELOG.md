@@ -2,6 +2,30 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.4.0 (2026-12-02)
+
+What the first real project run with odexis showed, over five days and nine conversations.
+
+### New
+
+- A plan says what it will need from you. Before you approve it, one place of the plan lists every step only you can do and every approval the work will ask for, or says that it needs nothing from you until the result. You can hand a plan over and know beforehand what is yours.
+- A plan is finished by what the model can check itself. A new plan is no longer asked to prove itself by a delivery, a date, an answer of yours or a real message to a customer: it names such a thing as waiting and is finished without it. Before, a plan whose last step only time could bring stayed open, and under the tool's goal command the model kept being sent back to it. A plan approved before this release keeps its items as they were written.
+- A large plan says where a new conversation comes: at the end of each stage. By then the record of where things stand holds the next stage's items, so the next conversation goes on from the record alone.
+- What waits has its own place. The record of where things stand has a heading "Waiting" for what only you or a date brings: an answer, a step only you can do, a delivery. It is not open work, nothing waits or checks in the background for it, and a new conversation tells you once what waits there, then again only when it changed or after thirty days.
+
+### Fixed
+
+- The plan's first question could fail to reach you. When you had not said what the thing is for, the model wrote what it understood and that question just before a window of choices, where the text is not shown; you saw only the choices, and the plan was built on a guess. Now the first reply is that text and the one question, and the choices come after your answer. Where the tool has no such window, the question is the first of the list.
+- A status file that lost the few lines odexis keeps at its top (a rewrite of the whole file could do that in a project set up before 1.2.0) made every new conversation say that setup should be run again, which changed nothing. The first time the lines are found missing they are now put back by themselves at the start of a conversation, from the last copy odexis saw or from the project's Git history; this is the one case in which that step writes into the status file. It is done once for a project: lines that are taken out again afterwards stay out, and where no earlier copy exists nothing is put back and nothing is said.
+- Setup run a second time no longer answers as if it were the first time: its reply says that what was missing is now added.
+- The README now says that on Windows Cursor's terminal program is started from an ordinary terminal, not from inside Git Bash: started there, every automatic step failed and Cursor then blocked the model's commands and edits.
+
+### What you need to do
+
+- Update odexis. A project set up before this release needs nothing: its next plan is made the new way. To get the heading "Waiting" there, start `/odexis:prune` once: it proposes the heading and moves the lines that wait under it.
+- In Antigravity run the install command again (the README's table of the four tools has it). In Cursor and Codex nothing new has to be approved: no step was added.
+- Cursor: a new conversation opened inside the running program (`/clear`) does not start odexis's step for the start of a conversation, so what waits is told, and lost lines are put back, when the program is next started. Cursor's terminal program is becoming Grok Build; odexis was not tried there yet (the README's part on the four tools says what that means).
+
 ## 1.3.1 (2026-11-30)
 
 ### Fixed

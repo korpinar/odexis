@@ -18,6 +18,10 @@ This file is written in English; the user's own words go in as said, in quotes.
 
 (none)
 
+## Waiting
+
+(none)
+
 ## Corrections
 
 (none)

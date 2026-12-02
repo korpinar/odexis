@@ -105,19 +105,25 @@ refuse() {
 # $added when the month's file went into Git's index, $mark to the file of the size note, and
 # $lost to the header block as it last was when the file has none now.
 MEASURE=1200   # words of odexis/status.md
-keep_history() {
-  kept=0; added=""
-  local st="$proj/odexis/status.md" gd pre store gone hist day new headnow
-  [ -f "$st" ] || return 0
+# Where the steps keep their notes on this project's status file: sets $store (empty where there
+# is no such place), and $gd and $pre where the folder keeps a Git history. Looked up once a step.
+status_store() {
+  [ -n "$store_seen" ] && return 0
+  store_seen=1; store=""; pre=""
   gd="$(git -C "$proj" rev-parse --absolute-git-dir 2>/dev/null)"
   if [ -n "$gd" ]; then
     pre="$(git -C "$proj" rev-parse --show-prefix 2>/dev/null)"
     store="$gd/odexis/status${pre:+.$(printf '%s' "$pre" | cksum | tr -d ' ')}"
   elif [ -n "$data" ]; then
     store="$data/projects/$(printf '%s' "$proj" | cksum | tr -d ' ')"
-  else
-    return 0
   fi
+}
+keep_history() {
+  kept=0; added=""
+  local st="$proj/odexis/status.md" gone hist day new headnow
+  [ -f "$st" ] || return 0
+  status_store
+  [ -n "$store" ] || return 0
   mark="$store.mark"
   mkdir -p "${store%/*}" 2>/dev/null
   mkdir "$store.lock" 2>/dev/null || { find "$store.lock" -maxdepth 0 -mmin +1 -exec rmdir {} \; 2>/dev/null; return 0; }   # another step is at it; a lock left behind is cleared after a minute

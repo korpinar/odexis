@@ -53,7 +53,7 @@ if [ -n "$mark" ]; then
   elif m="$(cat "$mark" 2>/dev/null)"; m="${m//[^0-9]/}"; m="${m:-0}"; [ "$words" -lt "$m" ]; then
     echo "$words" > "$mark" 2>/dev/null   # cut down but still over: from here it is measured again
   elif ! going_on && [ "$words" -gt $((m + m / 10)) ]; then
-    size="odexis/status.md holds $words words; its measure is $MEASURE. Cut it down now, with the file tools, to what the next conversation needs: under \"Where we left off\" a line or two on where things stand, under \"Open work\" what still waits, each in as few words as it takes (a plan's line keeps the path of its file); the lines under \"Corrections\" stay. Delete the rest there and copy nothing by hand: odexis itself keeps every line that leaves this file, as it was, in odexis/history/."
+    size="odexis/status.md holds $words words; its measure is $MEASURE. Cut it down now, with the file tools, to what the next conversation needs: under \"Where we left off\" a line or two on where things stand, under \"Open work\" what is still open, each in as few words as it takes (a plan's line keeps the path of its file); the lines under \"Corrections\", and under \"Waiting\" where the file has it, stay. Delete the rest there and copy nothing by hand: odexis itself keeps every line that leaves this file, as it was, in odexis/history/."
   fi
 fi
 say_size() { echo "$words" > "$mark" 2>/dev/null; }
@@ -86,7 +86,7 @@ if [ -n "$work" ]; then
       else
         printf '%s\n' "$work" > "$nfile" 2>/dev/null
         [ -n "$size" ] && say_size
-        go_on "odexis: files of this project changed in this conversation and odexis/status.md did not. Bring odexis/status.md up to date now, with the file tools: \"Where we left off\" says in a line or two where things stand (replace what is stale), \"Open work\" loses what is finished and gains what still waits, a step only the user can do included.${size:+ Also: $size}$END"
+        go_on "odexis: files of this project changed in this conversation and odexis/status.md did not. Bring odexis/status.md up to date now, with the file tools: \"Where we left off\" says in a line or two where things stand (replace what is stale), \"Open work\" loses what is finished and gains what is still to do; what only time or the user brings is a line under \"Waiting\" where the file has that heading, otherwise under \"Open work\".${size:+ Also: $size}$END"
         exit 0
       fi
     elif [ "$st" != "$bst" ]; then

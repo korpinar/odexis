@@ -22,7 +22,8 @@ Where each kind of output goes. A folder that fits is used without asking; for a
 
 ## Records
 
-- `odexis/status.md` (loaded in every session): where we left off, the open work with a done criterion each (a step that waits for the user is open work too), and corrections seen once. Keep it current as the work moves, and short: delete or replace there what is finished or stale. odexis itself keeps every line that leaves this file.
+- `odexis/status.md` (loaded in every session): where we left off, the open work with a done criterion each, what waits, and corrections seen once. Keep it current as the work moves, and short: delete or replace there what is finished or stale. odexis itself keeps every line that leaves this file.
+- What the work is left waiting for, from time or from the user (an answer, a step only they can do, a date, a delivery), is one line under "Waiting" in the status file, `- <date>: <what is waited for, from whom or until when>`, and is not waited or polled for: do what does not need it, and end the work there. Bring it up with the user when the work at hand needs it or a line at the start of the conversation says it is worth telling, not in every conversation.
 - `odexis/history/` (not loaded; odexis writes it itself and, where the project keeps a Git history, adds it to the next commit: nothing there is done by hand): what left the status file, as it was, one file per month.
 - When a task needs something of the past: search `odexis/decisions.md` and `odexis/history/` for a word, in English as the records are; when a word brings nothing, try another word for the same thing and an earlier name of it before saying there is no record. Do not read these files whole.
 - `odexis/decisions.md`: one row per decision (date, decision, why, status), newest last, written when the user chooses between options or settles something later work must follow. A decision is never deleted; its status changes.
