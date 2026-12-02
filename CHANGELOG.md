@@ -2,6 +2,18 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.5.1 (2026-12-03)
+
+Setup was tried in Grok Build with Grok Build's own model. Nothing in what odexis does changes.
+
+### New
+
+- The README's part on the four tools now says what was tried in Grok Build: beside the automatic steps against a stand-in model, setup from its first message to its last in one conversation with Grok Build's own model (Grok 4.7, on Windows, in a folder of a user's files that was not yet set up). Release 1.5.0 had said that this was not yet tried.
+
+### What you need to do
+
+- Nothing. Updating is not needed for this release: the skills and the automatic steps are those of 1.5.0.
+
 ## 1.5.0 (2026-12-02)
 
 odexis moves from Cursor to Grok Build, the program Cursor's terminal program became.
