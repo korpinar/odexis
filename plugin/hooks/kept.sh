@@ -12,9 +12,9 @@ keep_history
 msg="odexis: what left odexis/status.md with this edit is kept, as it was, in odexis/history/$(date +%Y-%m).md. odexis writes that file itself"
 if [ -n "$added" ]; then msg="$msg and has added it to the project's next commit: nobody needs to open it or to add it."
 else msg="$msg: nobody needs to open it."; fi
+spoke=1
 case "$tool" in
   agy) ;;   # Antigravity takes no text from a step after a tool call
-  cursor) printf '%s\n' "{\"additional_context\":\"$(esc "$msg")\"}" ;;
   *) printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"$(esc "$msg")\"}}" ;;
 esac
 exit 0

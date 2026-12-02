@@ -1,5 +1,6 @@
 #!/bin/bash
-# odexis, before a shell command (on Antigravity and Cursor also before a file is read): applies the project's own Read(...) deny rules to the whole
+# odexis, before a shell command (on Antigravity also before a file is read, and there and on
+# Grok Build before a file is written): applies the project's own Read(...) deny rules to the whole
 # command text. The tool applies them to the file commands it can analyze; a loop or a script
 # that names the file elsewhere in the command is not covered there. A rule the user takes out
 # of the project's settings is gone here too. Silent when no rule names anything in the command.
@@ -16,16 +17,16 @@ case "$tool" in
     cmd="$(printf '%s' "$flat" | sed -n -E 's/.*"toolCall"[[:space:]]*:[[:space:]]*\{.*"args"[[:space:]]*:[[:space:]]*\{(("(\\.|[^"\\])*"|[^{}"])*)\}.*/\1/p')"
     # Arguments in a form not foreseen: the tool call whole, up to the input's next field.
     [ -z "$cmd" ] && case "$input" in *'"toolCall"'*) cmd="${input#*\"toolCall\"}"; cmd="${cmd%%,\"transcriptPath\"*}" ;; esac ;;
-  *)     # a command line; in Cursor also the path of a file to be read
+  *)     # a command line
     cmd="$(printf '%s' "$flat" | sed -n -E 's/.*"command"[[:space:]]*:[[:space:]]*"((\\.|[^"\\])*)".*/\1/p')"
-    [ -z "$cmd" ] && [ "$tool" = cursor ] && cmd="$(printf '%s' "$flat" | sed -n -E 's/.*"file_path"[[:space:]]*:[[:space:]]*"((\\.|[^"\\])*)".*/\1/p')"
     # A command given as a list of words (Codex): the tool's input whole.
     [ -z "$cmd" ] && case "$flat" in *'"tool_input"'*) cmd="${flat#*\"tool_input\"}" ;; esac ;;
 esac
 [ -n "$cmd" ] || exit 0
 
 # Two more of the project's settings, in the tools other than Claude Code (which applies them
-# itself): writing outside the project's folder, and asking the user before a command.
+# itself): writing outside the project's folder, and asking the user before a command (Grok Build
+# reads the rules on asking itself, so there only the first).
 if [ "$tool" != claude ]; then
   norm() { # a path as one spelling: slashes, a drive as c:, small letters, and ".." taken out
     local p="${1//\\\\//}" o="" s; p="${p//\\//}"
@@ -38,7 +39,11 @@ if [ "$tool" != claude ]; then
     done
     printf '%s' "${o#/}"
   }
-  case "$flat" in *'"write_file"'* | *'"edit_file"'* | *'"write_to_file"'* | *'"replace_file_content"'* | *'"multi_replace_file_content"'* | *'"tool_name":"Write"'* | *'"tool_name": "Write"'* | *'"tool_name":"Edit"'* | *'"tool_name": "Edit"'*)
+  filetool=""
+  case "$flat" in *'"write_file"'* | *'"edit_file"'* | *'"write_to_file"'* | *'"replace_file_content"'* | *'"multi_replace_file_content"'* | *'"tool_name":"Write"'* | *'"tool_name": "Write"'* | *'"tool_name":"Edit"'* | *'"tool_name": "Edit"'*) filetool=1 ;; esac
+  # Grok Build: this step is started before a command and before a write; what is no command is a write.
+  [ "$tool" = grok ] && case "$flat" in *'"tool_name":"run_terminal_c'* | *'"tool_name": "run_terminal_c'* | *'"tool_name":"Shell"'* | *'"tool_name": "Shell"'* | *'"tool_name":"Bash"'* | *'"tool_name": "Bash"'*) ;; *) filetool=1 ;; esac
+  case "$filetool" in 1)
     # A file tool that writes: only where it writes is looked at, never what it writes (a line
     # that names a secret file, as in .gitignore, is not a read of that file).
     if printf '%s' "$set_" | grep -Eq '"blockWritesOutsideWorkingDirectories"[[:space:]]*:[[:space:]]*true'; then
@@ -59,14 +64,14 @@ if [ "$tool" != claude ]; then
         np="$(norm "$tp")"; nj="$(norm "$proj")"; nh="$(norm "${HOME:-/nonexistent}")"
         case "$np" in
           "$nj" | "$nj"/*) ;;
-          "$nh"/.gemini/*/brain/* | "$nh"/.cursor/plans/*) ;;   # the tool's own notes and plans for this conversation
+          "$nh"/.gemini/*/brain/* | "$nh"/.grok/sessions/*) ;;   # the tool's own notes and plans for this conversation
           *) refuse "odexis: this project's settings block writing outside its folder, and ${tp//[\"\\]//} is outside it. Write inside the project, or tell the user where the file would have to go: that step is theirs." ;;
         esac ;;
       esac
     fi
     exit 0 ;;
   esac
-  if [ -n "$cmd" ]; then
+  if [ -n "$cmd" ] && [ "$tool" != grok ]; then
     c2="$cmd"
     [ "$tool" = agy ] && { c3="$(printf '%s' "$flat" | sed -n -E 's/.*"CommandLine"[[:space:]]*:[[:space:]]*"((\\.|[^"\\])*)".*/\1/p')"; [ -n "$c3" ] && c2="$c3"; }
     c2="${c2//\\\\//}"; c2="${c2//\\n/;}"; c2="${c2//\\t/ }"; c2="${c2//\\r/ }"; c2="${c2//\\\"/\"}"
@@ -78,10 +83,6 @@ if [ "$tool" != claude ]; then
       # The rule's words anywhere a command may start. A text that only names them (a commit
       # message) is asked about too: one question too many, never one too few.
       if [[ "$c2" =~ (^|[\;\&\|\(\"\'\`]|[[:space:]])$re([[:space:]]|[\;\&\|\)\"\'\`]|$) ]]; then
-        if [ "$tool" = cursor ]; then
-          printf '%s\n' "{\"permission\":\"ask\",\"user_message\":\"odexis: this project asks you before this command ($a).\",\"agent_message\":\"odexis: this project asks the user before this command ($a); the user is being asked now.\"}"
-          exit 0
-        fi
         key="$(printf '%s' "$c2" | cksum)"
         if [ -n "$data" ] && [ -n "$sid" ] && mkdir -p "$data/sessions" 2>/dev/null; then
           af="$data/sessions/$sid.asked"

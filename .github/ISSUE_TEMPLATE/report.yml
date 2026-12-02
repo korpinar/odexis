@@ -11,7 +11,7 @@ body:
         - Claude Code (desktop app)
         - Antigravity
         - Codex
-        - Cursor
+        - Grok Build
         - Another tool
     validations:
       required: true

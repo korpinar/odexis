@@ -2,6 +2,27 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.5.0 (2026-12-02)
+
+odexis moves from Cursor to Grok Build, the program Cursor's terminal program became.
+
+### New
+
+- odexis works in Grok Build (the command `grok`): the same setup, the same thread across conversations, the same protections. Install it with `grok plugin marketplace add korpinar/odexis` and `grok plugin install odexis --trust`; setup is `/setup` there. The automatic steps were tried with the real program on Windows and on Linux, against a stand-in model that sent it scripted work; setup from its first message to its last has not yet been tried with Grok Build's own model.
+- In Grok Build the project's rules on secret files and on asking before work is sent are read by Grok Build itself. odexis's steps add the rule on secret files for commands the tool does not look into, the block on writing outside the project's folder, and the guard that keeps the top lines of the record of where things stand.
+
+### Changed
+
+- The package for the earlier Cursor program (`cursor-agent`) is gone, and setup no longer writes `.cursor/hooks.json`. A copy of odexis installed in the Cursor program stays at 1.4.0.
+- In Grok Build the line of facts for the start of a conversation reaches the model with the first command, write or helper of the conversation, not before the first reply: Grok Build passes nothing on from a step at the start. A conversation that only reads does not get the line.
+- On Windows the folder `.grok`, where a project has one, is kept out of sight in the file manager like the other tools' folders, in every tool.
+
+### What you need to do
+
+- Claude Code, Antigravity and Codex: update odexis; nothing else changes there. In Antigravity run the install command again. In Codex nothing new has to be approved.
+- If you used odexis in Cursor: install it in Grok Build with the two commands above, and start `/setup` once in each project. It shows that it will take odexis's entries out of `.cursor/hooks.json`, and does so after your yes: Grok Build does not use them and reports them as errors in its hooks list.
+- Grok Build prints a warning at every start for each of the project's rules written for Claude Code's PowerShell tool. They do no harm; the README's part on the four tools says when those lines can be deleted.
+
 ## 1.4.0 (2026-12-02)
 
 What the first real project run with odexis showed, over five days and nine conversations.

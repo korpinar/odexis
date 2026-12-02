@@ -1,6 +1,6 @@
 : << 'CMD'
 @echo off
-rem odexis, launcher of the steps for Antigravity, Codex and Cursor, which start a step through cmd on
+rem odexis, launcher of the steps for Antigravity, Codex and Grok Build, which start a step through cmd on
 rem Windows and through sh elsewhere. This file is read by both. On Windows it finds Git Bash
 rem itself (an ordinary terminal has git on its path, not bash; a bash found on the path may be
 rem another system's) and is silent when it cannot: without Git Bash the steps do not run.

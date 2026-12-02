@@ -1,19 +1,22 @@
 # odexis, shared by the automatic steps: which tool is running, the project's folder, the
 # conversation's name, where the steps keep their own notes, and how each tool is answered.
 # Read with "." after the step has put its input into $input.
-# Tools: Claude Code names the project in the environment. Antigravity's input is marked by
-# "hookEventName" (camel case), Cursor's by "cursor_version" or "workspace_roots"; Codex uses
+# Tools: Claude Code names the project in the environment. Grok Build gives every step
+# GROK_HOOK_EVENT (its input carries Claude Code's field names and its own, among them
+# "hookEventName"). Antigravity's input is marked by "hookEventName" (camel case); Codex uses
 # Claude Code's names and sets PLUGIN_ROOT, not CLAUDE_PROJECT_DIR.
 tool=claude
-case "$input" in
-  *'"hookEventName"'*) tool=agy ;;
-  *'"cursor_version"'* | *'"workspace_roots"'*) tool=cursor ;;
-  *) [ -z "$CLAUDE_PROJECT_DIR" ] && [ -n "$PLUGIN_ROOT$CODEX_HOME" ] && tool=codex ;;
-esac
+if [ -n "$GROK_HOOK_EVENT" ]; then tool=grok
+else
+  case "$input" in
+    *'"hookEventName"'*) tool=agy ;;
+    *) [ -z "$CLAUDE_PROJECT_DIR" ] && [ -n "$PLUGIN_ROOT$CODEX_HOME" ] && tool=codex ;;
+  esac
+fi
 field1() { printf '%s' "$input" | tr -d '\r\n' | sed -n -E "s/.*\"($1)\"[[:space:]]*:[[:space:]]*\"((\\\\.|[^\"\\\\])*)\".*/\\2/p" | head -n 1; }
-proj="${CLAUDE_PROJECT_DIR:-$CURSOR_PROJECT_DIR}"
+proj="$CLAUDE_PROJECT_DIR"
 if [ -z "$proj" ]; then
-  proj="$(printf '%s' "$input" | tr -d '\r\n' | sed -n -E 's/.*"(workspacePaths|workspace_roots)"[[:space:]]*:[[:space:]]*\[[[:space:]]*"((\\.|[^"\\])*)".*/\2/p' | head -n 1)"
+  proj="$(printf '%s' "$input" | tr -d '\r\n' | sed -n -E 's/.*"(workspacePaths)"[[:space:]]*:[[:space:]]*\[[[:space:]]*"((\\.|[^"\\])*)".*/\2/p' | head -n 1)"
   [ -n "$proj" ] || proj="$(field1 cwd)"
   proj="${proj//\\\\//}"
 fi
@@ -60,11 +63,21 @@ work_sig() {
 }
 
 esc() { local t="$1"; t="${t//\\/\\\\}"; t="${t//\"/\\\"}"; t="${t//$'\n'/\\n}"; t="${t//$'\t'/\\t}"; t="${t//$'\r'/}"; printf '%s' "$t"; }
-# A fact for the model at the start of a conversation.
+# A fact for the model at the start of a conversation. Grok Build passes nothing of a start step
+# on to its model: there the line waits in the steps' notes and goes with the first step before
+# or after a tool call that has nothing else to say (carry, below). A conversation in which no
+# such step runs (no command, no write, no helper) does not get the line.
 say() {
   case "$tool" in
     agy) local t="${1//[\"\\]/}"; printf '%s\n' "{\"injectSteps\":[{\"systemMessage\":{\"systemMessage\":\"$t\"}}]}" ;;
-    cursor) printf '%s\n' "{\"additional_context\":\"$(esc "$1")\"}" ;;
+    grok) # a line of this conversation that still waits holds the facts a second start leaves out as said:
+      # they follow the new line (what comes after the old line's first sentence, the date)
+      if [ -n "$data" ] && [ -n "$sid" ] && mkdir -p "$data/sessions" 2>/dev/null; then
+        local o=""
+        [ -s "$data/sessions/$sid.start" ] && o="$(cat "$data/sessions/$sid.start" 2>/dev/null)"
+        case "$o" in "odexis: odexis/status.md was last changed on "*'. '*) o=" ${o#*. }" ;; *) o="" ;; esac
+        printf '%s\n' "$1$o" > "$data/sessions/$sid.start" 2>/dev/null
+      fi ;;
     codex) printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"$(esc "$1")\"}}" ;;
     *) echo "$1" ;;
   esac
@@ -73,24 +86,49 @@ say() {
 go_on() {
   case "$tool" in
     agy) printf '%s\n' "{\"decision\":\"continue\",\"reason\":\"$(esc "$1")\"}" ;;
-    cursor) printf '%s\n' "{\"followup_message\":\"$(esc "$1")\"}" ;;
     codex) printf '%s\n' "{\"decision\":\"block\",\"reason\":\"$(esc "$1")\"}" ;;
     *) printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"Stop\",\"additionalContext\":\"$(esc "$1")\"}}" ;;
   esac
 }
 # Is this end of a reply one that a step's own note already continued?
 going_on() {
-  case "$input" in *'"stop_hook_active":true'* | *'"stop_hook_active": true'* | *'"continuationActive":true'* | *'"continuationActive": true'* | *'"loop_count":'[1-9]* | *'"loop_count": '[1-9]*) return 0 ;; esac
+  case "$input" in *'"stop_hook_active":true'* | *'"stop_hook_active": true'* | *'"continuationActive":true'* | *'"continuationActive": true'*) return 0 ;; esac
   return 1
 }
 # Before a tool call: refuse it, with the reason for the model.
 refuse() {
+  spoke=1
   case "$tool" in
     agy) printf '%s\n' "{\"decision\":\"deny\",\"reason\":\"$(esc "$1")\"}" ;;
-    cursor) printf '%s\n' "{\"permission\":\"deny\",\"agent_message\":\"$(esc "$1")\",\"user_message\":\"$(esc "$1")\"}" ;;
     *) printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"$(esc "$1")\"}}" ;;
   esac
 }
+# The start line that waits (say, above), given to Grok Build's model beside a tool call. Run when
+# a step before or after a tool call ends; a step that said something itself ($spoke) leaves the
+# line for the next one. Taken by a rename, so that two steps at once do not both give it. The
+# days the start step noted for its once-a-month facts (session-start.sh, due) count only from
+# here on: a line that never went out has told nothing (a day noted since by another start is
+# not put back). What the tool then does with the line is not seen from here: its guide says a
+# call the user rejects at the approval window drops what a step added to it.
+carry() {
+  [ -z "$spoke" ] && [ -n "$data" ] && [ -n "$sid" ] && [ -f "$data/sessions/$sid.start" ] || return 0
+  local f="$data/sessions/$sid.start" t ev=PreToolUse
+  mv -f "$f" "$f.$$" 2>/dev/null || return 0
+  t="$(cat "$f.$$" 2>/dev/null)"; rm -f "$f.$$" 2>/dev/null
+  [ "$GROK_HOOK_EVENT" = post_tool_use ] && ev=PostToolUse
+  [ -n "$t" ] && printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"$ev\",\"additionalContext\":\"$(esc "$t")\"}}"
+  if [ -f "${f%.start}.due" ]; then
+    while IFS= read -r t; do
+      [ -f "$t.new" ] || continue
+      if [ ! -f "$t" ] || [ "$t.new" -nt "$t" ]; then mv -f "$t.new" "$t" 2>/dev/null; else rm -f "$t.new" 2>/dev/null; fi
+    done < "${f%.start}.due"
+    rm -f "${f%.start}.due" 2>/dev/null
+  fi
+  return 0
+}
+if [ "$tool" = grok ]; then
+  case "$GROK_HOOK_EVENT" in pre_tool_use | post_tool_use) [ -n "$ODEXIS_NO_CARRY" ] || trap carry EXIT ;; esac
+fi
 
 # The status file's past. Every line that left odexis/status.md since odexis last looked is
 # appended, as it was, to odexis/history/<year>-<month>.md, under the day it left. So the model

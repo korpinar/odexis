@@ -9,7 +9,7 @@ exec 2>/dev/null   # the step's own errors (a notes folder that cannot be writte
 . "$(dirname "$0")/common.sh"
 status="$proj/odexis/status.md"
 # The two commands only the user starts, the way this tool starts them.
-case "$tool" in cursor) SETUP=/setup; PRUNE=/prune ;; codex) SETUP='$odexis:setup'; PRUNE='$odexis:prune' ;; *) SETUP=/odexis:setup; PRUNE=/odexis:prune ;; esac
+case "$tool" in grok) SETUP=/setup; PRUNE=/prune ;; codex) SETUP='$odexis:setup'; PRUNE='$odexis:prune' ;; *) SETUP=/odexis:setup; PRUNE=/odexis:prune ;; esac
 loads=0
 [ -f "$proj/CLAUDE.md" ] && grep -q '@odexis/status\.md' "$proj/CLAUDE.md" 2>/dev/null && loads=1
 if [ ! -f "$status" ] && [ "$loads" = 0 ]; then
@@ -125,6 +125,8 @@ fact() {
 # the status file, with what the fact was about (the model's name), so that another model within
 # the thirty days is still told; where the step has no such place they are given as before. The
 # day is that of the start that gave the fact to the model, whether or not it reached the user.
+# In Grok Build the line waits for a tool call (common.sh, say), so the day is written beside its
+# place and moved there by the step that gives the line.
 due() {   # $1: the fact's name, $2: what it is about, $3: "look" = only ask, note nothing yet
   [ -n "$mark" ] || return 0
   local f="${mark%.mark}.told-$1" now last="" about=""
@@ -133,6 +135,9 @@ due() {   # $1: the fact's name, $2: what it is about, $3: "look" = only ask, no
   last="${last//[^0-9]/}"
   [ -n "$last" ] && [ $((now - last)) -lt 30 ] && [ "$about" = "$2" ] && return 1
   [ "$3" = look ] && return 0
+  if [ "$tool" = grok ] && [ -n "$data" ] && [ -n "$sid" ]; then
+    mkdir -p "$data/sessions" 2>/dev/null; printf '%s\n' "$f" >> "$data/sessions/$sid.due" 2>/dev/null; f="$f.new"
+  fi
   printf '%s
 %s
 ' "$now" "$2" > "$f" 2>/dev/null
@@ -230,7 +235,7 @@ case "$OSTYPE" in
       list="${mark%.mark}.hidden"
       if [ "$folders" = hidden ]; then
         listed=""; [ -f "$list" ] && listed="$(<"$list")"
-        for d in "$proj"/.claude "$proj"/.agents "$proj"/.codex "$proj"/.cursor "$proj"/*/.claude "$proj"/*/.agents; do
+        for d in "$proj"/.claude "$proj"/.agents "$proj"/.codex "$proj"/.cursor "$proj"/.grok "$proj"/*/.claude "$proj"/*/.agents; do
           [ -d "$d" ] && [ ! -L "$d" ] || continue
           rel="${d#"$proj"/}"
           case "

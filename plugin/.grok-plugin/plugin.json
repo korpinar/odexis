@@ -1,5 +1,6 @@
 {
   "name": "odexis",
+  "displayName": "odexis",
   "description": "A small director for any project: the thread across conversations, safety, the project's own forms, rules that grow as the need shows. The model does the work.",
   "author": {
     "name": "the odexis authors"
@@ -11,5 +12,6 @@
     "safety",
     "non-technical"
   ],
-  "skills": "./plugin/skills/"
+  "version": "1.5.0",
+  "hooks": "./hooks/grok.json"
 }

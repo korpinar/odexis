@@ -7,7 +7,7 @@
 
 **With odexis a new conversation continues where the last one stopped, a format you approved stays the same, and with your permission every change is saved, so one you regret can be brought back.** You say what you want, look at the result and decide. The model does the work. You do not have to be a developer, and the project does not have to be code.
 
-odexis is a plugin for Claude Code, Antigravity, Codex and Cursor. A project set up in one of them works in the others: see [The four tools](#the-four-tools).
+odexis is a plugin for Claude Code, Antigravity, Codex and Grok Build. A project set up in one of them works in the others: see [The four tools](#the-four-tools).
 
 <p align="center">
   <picture>
@@ -70,7 +70,7 @@ Like every plugin, odexis runs with your own permissions on your computer, and w
 
 ## What it is
 
-odexis is five skills and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, `.cursor/hooks.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. As the work goes on, odexis's steps write the history (`odexis/history/`, what left the record of where things stand), which they also add to the project's next saved state. They touch one more file in one case: if `odexis/status.md` has lost the block of odexis's fields at its top, the step at the start of a conversation puts it back as it last was, once. An approved plan is written by the model into `odexis/plans/`. On Windows, where a file manager shows names that begin with a dot, the steps also set the system's hidden mark on the folders the tools keep for themselves (`.claude` and the like; never on a file), so that the top of the project shows your work; the mark changes nothing in the folders, and it is taken off when its line (`odexis_tool_folders`) at the top of `odexis/status.md` is deleted or its value changed to `shown`, or when `/odexis:setup remove` is run. Updating odexis never touches your project's files.
+odexis is five skills and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. As the work goes on, odexis's steps write the history (`odexis/history/`, what left the record of where things stand), which they also add to the project's next saved state. They touch one more file in one case: if `odexis/status.md` has lost the block of odexis's fields at its top, the step at the start of a conversation puts it back as it last was, once. An approved plan is written by the model into `odexis/plans/`. On Windows, where a file manager shows names that begin with a dot, the steps also set the system's hidden mark on the folders the tools keep for themselves (`.claude` and the like; never on a file), so that the top of the project shows your work; the mark changes nothing in the folders, and it is taken off when its line (`odexis_tool_folders`) at the top of `odexis/status.md` is deleted or its value changed to `shown`, or when `/odexis:setup remove` is run. Updating odexis never touches your project's files.
 
 | Part | Who starts it |
 |---|---|
@@ -85,7 +85,7 @@ odexis is five skills and a few small automatic steps. Setup writes a first form
 | One fact when a correction, or a job given to a helper, may have come twice | The tool |
 | A finished plan closed in its own file when the model left it open | The tool |
 | The project's rules on secret files applied to shell commands too | The tool |
-| In Antigravity, Codex and Cursor: the project's rules on asking before sending and on writing outside the project (in Codex the second is the work of Codex's own sandbox) | The tool |
+| In Antigravity, Codex and Grok Build: the project's rules on asking before sending and on writing outside the project (in Codex the second is the work of Codex's own sandbox; Grok Build reads the first itself) | The tool |
 
 ## Stop or remove
 
@@ -97,20 +97,24 @@ Stopping and removing are in your hands. `/odexis:setup remove` shows what would
 
 ## The four tools
 
-odexis does the same jobs in Claude Code, Antigravity, Codex and Cursor: the same setup, the same thread, the same protections. What the project gains in one of them (a rule, a skill, an agent) is written where all four find it, so the project can be opened in another tool the next day.
+odexis does the same jobs in Claude Code, Antigravity, Codex and Grok Build: the same setup, the same thread, the same protections. What the project gains in one of them (a rule, a skill, an agent) is written where all four find it, so the project can be opened in another tool the next day.
 
 | Tool | Install | Then |
 |---|---|---|
 | Claude Code | [Quick start](#quick-start) | `/odexis:setup` |
 | Antigravity | `agy plugin install https://github.com/korpinar/odexis/tree/main/plugin` | `/odexis:setup` |
 | Codex | `codex plugin marketplace add korpinar/odexis`, then `codex plugin add odexis@odexis` | `$odexis:setup`; Codex asks once, when it is next started, whether to trust odexis's steps: say yes |
-| Cursor | `cursor-agent plugin marketplace add https://github.com/korpinar/odexis`, then `/plugins` to install it | `/setup` |
+| Grok Build | `grok plugin marketplace add korpinar/odexis`, then `grok plugin install odexis --trust` | `/setup`; Grok Build asks once whether to trust the project's folder: say yes |
 
-On Windows the automatic steps need Git Bash, which comes with Git. Start Cursor's terminal program there from an ordinary terminal (PowerShell or the Windows terminal), not from inside Git Bash: started from Git Bash, Cursor hands every step of every plugin to the wrong shell, the step fails, and Cursor then blocks the model's commands and edits.
+On Windows the automatic steps need Git Bash, which comes with Git.
 
-Cursor's terminal program is becoming Grok Build (the command `grok`). odexis was tried with the Cursor program (`cursor-agent`), not yet with Grok Build, which keeps installed plugins in another folder: there the skills may work while the automatic steps may not start. If you rely on those steps, stay with the Cursor program for now.
+Grok Build (the command `grok`) is what Cursor's terminal program became. Since release 1.5.0 odexis is made for Grok Build, and its package for the earlier Cursor program (`cursor-agent`) is gone: a copy installed there stays at 1.4.0. What was tried before this release: the real Grok Build program on Windows and on Linux, with every automatic step of odexis, against a stand-in model that sent it scripted work. What was not yet tried: setup from its first message to its last with Grok Build's own model. If something there does not work, say "report this to odexis". Three things are different in Grok Build:
 
-To update odexis in the other three: in Antigravity run the install command again; Codex updates odexis by itself when its interactive program is started and a new release is out (if a copy stays old, run `codex plugin marketplace upgrade odexis`); in Cursor run `cursor-agent plugin marketplace remove odexis`, add the marketplace again and install odexis again from `/plugins`. Then start a new conversation. A project set up there with release 1.0.4 or later has this in its page of rules, so you can say "update odexis" and the model takes you through it.
+- Grok Build passes nothing on to the model from a step at the start of a conversation, so odexis's line of facts reaches the model with the first command, write or helper of the conversation. A conversation that only reads does not get it.
+- At every start Grok Build prints one warning for each rule of the project that is written for Claude Code's PowerShell tool (ten lines that begin with "warning: Ask rule `PowerShell(`"). The warnings do no harm. The rules are needed when the project is opened in Claude Code on Windows; in a project that is only ever opened in Grok Build you can delete those lines from `.claude/settings.json`.
+- A project set up with an earlier release has a file `.cursor/hooks.json` that nothing reads any more and that Grok Build reports as errors in its hooks list. Run `/setup` once: it shows that it will take odexis's entries out, and does so after your yes.
+
+To update odexis in the other three: in Antigravity run the install command again; Codex updates odexis by itself when its interactive program is started and a new release is out (if a copy stays old, run `codex plugin marketplace upgrade odexis`); in Grok Build run `grok plugin marketplace update` and then `grok plugin update odexis`. Then start a new conversation. A project set up there with release 1.0.4 or later has this in its page of rules, so you can say "update odexis" and the model takes you through it.
 
 ## Good to know
 

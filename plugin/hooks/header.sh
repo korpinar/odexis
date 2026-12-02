@@ -20,8 +20,8 @@ for k in file_path TargetFile path; do
   case "$flat" in *"\"$k\""*) path="${flat#*\"$k\"}"; path="${path#*\"}"; path="${path%%\"*}"; break ;; esac
 done
 case "$(same "$path")" in "odexis/status.md" | "$(same "$st")") ;; *) exit 0 ;; esac
-# The start of the new file's text: "content" (Claude Code), "contents" (Cursor), "CodeContent"
-# (Antigravity). No such field: not a write of a whole file. Cut by the shell itself: a pattern
+# The start of the new file's text: "content" (Claude Code, Grok Build), "contents" (Grok Build
+# with another set of tools), "CodeContent" (Antigravity). No such field: not a write of a whole file. Cut by the shell itself: a pattern
 # over a long text took the step past its time.
 text=""; whole=""
 for k in content contents CodeContent; do

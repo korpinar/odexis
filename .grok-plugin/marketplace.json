@@ -3,13 +3,14 @@
   "owner": {
     "name": "the odexis authors"
   },
-  "metadata": {
-    "description": "odexis, a small director for any project"
-  },
+  "description": "odexis, a small director for any project in Grok Build",
   "plugins": [
     {
       "name": "odexis",
-      "source": "./",
+      "source": {
+        "type": "local",
+        "path": "./plugin"
+      },
       "description": "The thread across conversations, safety, the project's own forms, and rules that grow as the need shows."
     }
   ]

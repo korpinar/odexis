@@ -36,6 +36,9 @@ exec 2>/dev/null   # the step's own errors (a notes folder that cannot be writte
 . "$(dirname "$0")/common.sh"
 status="$proj/odexis/status.md"
 [ -f "$status" ] || exit 0
+# Grok Build starts this step once more when the session closes: nothing said then would reach a
+# model, and what it noted as said would be missing when the conversation is opened again.
+if [ "$tool" = grok ]; then case "$input" in *'"reason":"end_turn"'* | *'"reason": "end_turn"'*) ;; *) exit 0 ;; esac; fi
 keep_history
 # Kept only now, and the status file is already committed (it was changed and committed in one
 # shell command, where no step runs in between): the month's file would stay behind the commit.
