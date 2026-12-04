@@ -2,6 +2,21 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.6.2 (2026-12-04)
+
+After you approve a plan you are told its name, and the README says what Codex really does with odexis's steps.
+
+### Fixed
+
+- After you approve a plan, the model tells you the plan's name with its suggestion of a new conversation, so you can go on by that name without opening the records.
+- The README's sentence on Codex and trust was wrong: Codex does not ask once. It skips odexis's steps until you have reviewed and trusted them in `/hooks`, and again after an update that changes a step, with a warning at start.
+- The README now names the five skills and gives the command that removes the plugin in Antigravity, in Codex and in Grok Build.
+- The description in the marketplace file named Claude Code alone; it now names the four tools.
+
+### What you need to do
+
+- In Codex: after an update that changes one of odexis's steps (this one changes none), if Codex warns at start that hooks need review, open `/hooks` and trust odexis's steps again. In the other tools: nothing.
+
 ## 1.6.1 (2026-12-04)
 
 odexis asks for fewer extra turns while helpers work in the background.

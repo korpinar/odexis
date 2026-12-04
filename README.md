@@ -70,7 +70,7 @@ Like every plugin, odexis runs with your own permissions on your computer, and w
 
 ## What it is
 
-odexis is five skills and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. As the work goes on, odexis's steps write the history (`odexis/history/`, what left the record of where things stand), which they also add to the project's next saved state. They touch one more file in one case: if `odexis/status.md` has lost the block of odexis's fields at its top, the step at the start of a conversation puts it back as it last was, once. An approved plan is written by the model into `odexis/plans/`. On Windows, where a file manager shows names that begin with a dot, the steps also set the system's hidden mark on the folders the tools keep for themselves (`.claude` and the like; never on a file), so that the top of the project shows your work; the mark changes nothing in the folders, and it is taken off when its line (`odexis_tool_folders`) at the top of `odexis/status.md` is deleted or its value changed to `shown`, or when `/odexis:setup remove` is run. Updating odexis never touches your project's files.
+odexis is five skills (`setup`, `plan`, `grow`, `prune`, `report`) and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. As the work goes on, odexis's steps write the history (`odexis/history/`, what left the record of where things stand), which they also add to the project's next saved state. They touch one more file in one case: if `odexis/status.md` has lost the block of odexis's fields at its top, the step at the start of a conversation puts it back as it last was, once. An approved plan is written by the model into `odexis/plans/`. On Windows, where a file manager shows names that begin with a dot, the steps also set the system's hidden mark on the folders the tools keep for themselves (`.claude` and the like; never on a file), so that the top of the project shows your work; the mark changes nothing in the folders, and it is taken off when its line (`odexis_tool_folders`) at the top of `odexis/status.md` is deleted or its value changed to `shown`, or when `/odexis:setup remove` is run. Updating odexis never touches your project's files.
 
 | Part | Who starts it |
 |---|---|
@@ -93,7 +93,7 @@ Stopping and removing are in your hands. `/odexis:setup remove` shows what would
 
 - In the desktop app: on the plugins page (in the sidebar, "Customize" or "Plugins"), open the menu at the end of odexis's row and choose remove, not the entry that only turns it off.
 - In the terminal: `/plugin uninstall odexis@odexis`. "Uninstall for everyone" removes it for the project; "Disable for me" leaves it installed.
-- In another tool: that tool's own way of removing a plugin.
+- In Antigravity: `agy plugin uninstall odexis`. In Codex: `codex plugin remove odexis@odexis`. In Grok Build: `grok plugin uninstall odexis`.
 
 ## The four tools
 
@@ -103,7 +103,7 @@ odexis does the same jobs in Claude Code, Antigravity, Codex and Grok Build: the
 |---|---|---|
 | Claude Code | [Quick start](#quick-start) | `/odexis:setup` |
 | Antigravity | `agy plugin install https://github.com/korpinar/odexis/tree/main/plugin` | `/odexis:setup` |
-| Codex | `codex plugin marketplace add korpinar/odexis`, then `codex plugin add odexis@odexis` | `$odexis:setup`; Codex asks once, when it is next started, whether to trust odexis's steps: say yes |
+| Codex | `codex plugin marketplace add korpinar/odexis`, then `codex plugin add odexis@odexis` | `$odexis:setup`; Codex skips odexis's steps until you have reviewed and trusted them: when it is next started it warns that hooks need review, so open `/hooks` and trust them |
 | Grok Build | `grok plugin marketplace add korpinar/odexis`, then `grok plugin install odexis --trust` | `/setup`; Grok Build asks once whether to trust the project's folder: say yes |
 
 On Windows the automatic steps need Git Bash, which comes with Git.
@@ -114,7 +114,7 @@ Grok Build (the command `grok`) is what Cursor's terminal program became. Since 
 - At every start Grok Build prints one warning for each rule of the project that is written for Claude Code's PowerShell tool (ten lines that begin with "warning: Ask rule `PowerShell(`"). The warnings do no harm. The rules are needed when the project is opened in Claude Code on Windows; in a project that is only ever opened in Grok Build you can delete those lines from `.claude/settings.json`.
 - A project set up with an earlier release has a file `.cursor/hooks.json` that nothing reads any more and that Grok Build reports as errors in its hooks list. Run `/setup` once: it shows that it will take odexis's entries out, and does so after your yes.
 
-To update odexis in the other three: in Antigravity run the install command again; Codex updates odexis by itself when its interactive program is started and a new release is out (if a copy stays old, run `codex plugin marketplace upgrade odexis`); in Grok Build run `grok plugin marketplace update` and then `grok plugin update odexis`. Then start a new conversation. A project set up there with release 1.0.4 or later has this in its page of rules, so you can say "update odexis" and the model takes you through it.
+To update odexis in the other three: in Antigravity run the install command again; Codex updates odexis by itself when its interactive program is started and a new release is out (if a copy stays old, run `codex plugin marketplace upgrade odexis`), and after an update that changes one of odexis's steps Codex skips them again, with the same warning at start, until you review them in `/hooks`; in Grok Build run `grok plugin marketplace update` and then `grok plugin update odexis`. Then start a new conversation. A project set up there with release 1.0.4 or later has this in its page of rules, so you can say "update odexis" and the model takes you through it.
 
 ## Good to know
 

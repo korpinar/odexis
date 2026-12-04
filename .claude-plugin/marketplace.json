@@ -3,7 +3,7 @@
   "owner": {
     "name": "the odexis authors"
   },
-  "description": "odexis, a small director for any project in Claude Code",
+  "description": "odexis, a small director for any project in Claude Code, Antigravity, Codex and Grok Build",
   "plugins": [
     {
       "name": "odexis",
