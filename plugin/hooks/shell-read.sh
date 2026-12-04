@@ -4,13 +4,14 @@
 # command text. The tool applies them to the file commands it can analyze; a loop or a script
 # that names the file elsewhere in the command is not covered there. A rule the user takes out
 # of the project's settings is gone here too. Silent when no rule names anything in the command.
-input="$(cat)"
+IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
-. "$(dirname "$0")/common.sh"
+. "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"
 [ -f "$proj/.claude/settings.json" ] || [ -f "$proj/.claude/settings.local.json" ] || exit 0
-set_="$(cat "$proj/.claude/settings.json" "$proj/.claude/settings.local.json" 2>/dev/null | tr -d '\r\n')"
-rules="$(printf '%s' "$set_" |
-  grep -o -E '"deny"[[:space:]]*:[[:space:]]*\[([[:space:]]*"(\\.|[^"\\])*"[[:space:]]*,?)*' | grep -o '"Read([^"]*)"')"
+set_=""; for sf in "$proj/.claude/settings.json" "$proj/.claude/settings.local.json"; do sx=""; [ -f "$sf" ] && IFS= read -r -d '' sx < "$sf"; set_="$set_$sx"; done; set_="${set_//$'\r'/}"; set_="${set_//$'\n'/}"
+rules=""; case "$set_" in *'"Read('*) rules="$(printf '%s' "$set_" |
+  grep -o -E '"deny"[[:space:]]*:[[:space:]]*\[([[:space:]]*"(\\.|[^"\\])*"[[:space:]]*,?)*' | grep -o '"Read([^"]*)"')" ;; esac
+[ "$tool" = claude ] && [ -z "$rules" ] && exit 0   # Claude Code applies the other settings itself
 flat="$(printf '%s' "$input" | tr -d '\r\n')"
 case "$tool" in
   agy)   # the tool call's arguments (a command line, or the path of a file to read)

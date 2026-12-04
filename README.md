@@ -39,7 +39,7 @@ These are the words of real sessions in an example project, not edited. In your 
 - **The thread.** A new conversation continues where the last one stopped: what was talked about, what was done, what is open, what waits for you or for a date, and what you corrected are on record. When work was done and the record was not brought up to date, odexis sends the model back to do it before the reply ends. The record stays short by itself: what leaves it is kept, as it was, in a history beside it, where a search finds it when a task needs the past. You are not told to clean up and have no command to run for it. A large job gets a plan that you approve before anything changes: it starts from what the thing is for, says what the work will need from you while it runs, and names where the work can go on in a new conversation. The plan is kept as a file of its own, and when the job ends the file says how it ended.
 - **Safety.** You are asked before work goes where others can see it (sending, publishing), secret files are not read, the file tools cannot write outside the project, and with your permission every change is saved in Git and can be brought back.
 - **Form.** A format you approved stays the same, on the first page and on the ninety-ninth.
-- **Growth.** The project gains its own rules, skills and agents as the need shows, and what no longer helps is pruned. A second kind of job in the same project gets its rules and its skills in its own folder, read only when work is done there, so the project can gain many kinds of job without every conversation carrying all of them. You only say what you want: which of these the work needs is odexis's thought, and you see one line before anything lasting is written.
+- **Growth.** The project gains its own rules, skills and agents as the need shows, and what no longer helps is pruned when you start `/odexis:prune`. A second kind of job in the same project gets its rules and its skills in its own folder, read only when work is done there, so the project can gain many kinds of job without every conversation carrying all of them. You only say what you want: which of these the work needs is odexis's thought, and you see one line before anything lasting is written.
 
 The project can be a thesis, a menu, a site, an exam or a workbook. Setup speaks in plain words and asks three short questions.
 
@@ -66,7 +66,7 @@ Setup asks its three short questions, then tells you what it understood and what
 
 `/odexis:prune` proposes what can be cleaned up. `/plan`, the tool's own plan mode, is for talking something through before anything changes.
 
-Like every plugin, odexis runs with your own permissions on your computer, and what it does can change when you update it. Read it before you install it; it is short.
+Like every plugin, odexis runs with your own permissions on your computer, and what it does can change when you update it. Read it before you install it: five skills in plain text and the automatic steps in shell script.
 
 ## What it is
 
@@ -97,7 +97,7 @@ Stopping and removing are in your hands. `/odexis:setup remove` shows what would
 
 ## The four tools
 
-odexis does the same jobs in Claude Code, Antigravity, Codex and Grok Build: the same setup, the same thread, the same protections. What the project gains in one of them (a rule, a skill, an agent) is written where all four find it, so the project can be opened in another tool the next day.
+odexis does the same jobs in Claude Code, Antigravity, Codex and Grok Build: the same setup and the same thread. The protections have the same aim and reach as far as each tool lets a step reach; what differs is said below and in [SECURITY.md](SECURITY.md). What the project gains in one of them (a rule, a skill, an agent) is written where all four find it, so the project can be opened in another tool the next day.
 
 | Tool | Install | Then |
 |---|---|---|
@@ -108,7 +108,7 @@ odexis does the same jobs in Claude Code, Antigravity, Codex and Grok Build: the
 
 On Windows the automatic steps need Git Bash, which comes with Git.
 
-Grok Build (the command `grok`) is what Cursor's terminal program became. Since release 1.5.0 odexis is made for Grok Build, and its package for the earlier Cursor program (`cursor-agent`) is gone: a copy installed there stays at 1.4.0. What was tried: the real Grok Build program on Windows and on Linux, with every automatic step of odexis, against a stand-in model that sent it scripted work; and, after release 1.5.0, setup from its first message to its last in one conversation with Grok Build's own model (Grok 4.7, on Windows, in a folder of a user's files that was not yet set up). If something there does not work, say "report this to odexis". Three things are different in Grok Build:
+Grok Build (the command `grok`) is what Cursor's terminal program became. Since release 1.5.0 odexis is made for Grok Build, and its package for the earlier Cursor program (`cursor-agent`) is gone: a copy installed there stays at 1.4.0. If something there does not work, say "report this to odexis". Three things are different in Grok Build:
 
 - Grok Build passes nothing on to the model from a step at the start of a conversation, so odexis's line of facts reaches the model with the first command, write or helper of the conversation. A conversation that only reads does not get it.
 - At every start Grok Build prints one warning for each rule of the project that is written for Claude Code's PowerShell tool (ten lines that begin with "warning: Ask rule `PowerShell(`"). The warnings do no harm. The rules are needed when the project is opened in Claude Code on Windows; in a project that is only ever opened in Grok Build you can delete those lines from `.claude/settings.json`.

@@ -4,9 +4,9 @@
 # status file that lost its header block gets it back, once. On
 # Windows, where the status header says so, it also sets the system's hidden mark on the tools' own
 # folders (the block at the end). Silent in a project that has nothing to do with odexis.
-input="$(cat)"
+IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
-. "$(dirname "$0")/common.sh"
+. "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"
 status="$proj/odexis/status.md"
 # The two commands only the user starts, the way this tool starts them.
 case "$tool" in grok) SETUP=/setup; PRUNE=/prune ;; codex) SETUP='$odexis:setup'; PRUNE='$odexis:prune' ;; *) SETUP=/odexis:setup; PRUNE=/odexis:prune ;; esac
@@ -179,7 +179,7 @@ else
   [ -n "$missing" ] && fact "Setup files that are missing:$missing. This is worth telling the user once: $SETUP (started by the user) adds what is missing."
   case "$pruned" in
     [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])
-      y=$(date +%Y); m=$(date +%m); d=$(date +%d)
+      d="$(date +%Y-%m-%d)"; y="${d%%-*}"; m="${d#*-}"; m="${m%-*}"; d="${d##*-}"
       ty=$((10#$y)); tm=$((10#$m - 3))
       [ "$tm" -le 0 ] && { tm=$((tm + 12)); ty=$((ty - 1)); }
       limit="$(printf '%04d-%02d-%s' "$ty" "$tm" "$d")"
@@ -187,7 +187,7 @@ else
       ;;
   esac
   # The tool does not always give the model name; a suffix such as [1m] is not part of it.
-  model="$(printf '%s' "$input" | sed -n -E 's/.*"(model|modelName)"[[:space:]]*:[[:space:]]*"([^"]*)".*/\2/p' | head -n 1 | sed 's/\[.*$//')"
+  model="$(field1 model)"; [ -n "$model" ] || model="$(field1 modelName)"; model="${model%%\[*}"
   [ "$model" = auto ] && model=""   # Antigravity's name for "the tool chooses": not a model
   # Without this session's model nothing can be compared here, and nothing is said: a sentence that
   # left the comparison to the model was passed on to the user although nothing had changed.

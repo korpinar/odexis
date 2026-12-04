@@ -1,5 +1,5 @@
 #!/bin/bash
-# odexis, end of a reply. Seven facts, each said at most once for what it is about (the sixth and the seventh once in a conversation):
+# odexis, end of a reply. Six facts, each said at most once for what it is about (the fifth and the sixth once in a conversation):
 # 1. The thread: files of the project changed since the conversation's last settled state and
 #    odexis/status.md did not. The model goes on once and brings the status file up to date
 #    (a sentence in the start file asked for the same and was forgotten after small work).
@@ -10,38 +10,31 @@
 # 4. The status file holds more words than its measure, and a tenth more than when this was last
 #    said (so a file that the model cut down as far as the work allows is not spoken of again
 #    until it has grown further). Said together with fact 1 when both hold.
-# 5. Lines left the status file and the file was committed in the same shell command, so they
-#    could be kept only now: the model commits the month's history file (already added to Git).
-# 6. The header block of the status file is gone while the start file still has its odexis
+# 5. The header block of the status file is gone while the start file still has its odexis
 #    section (a write of the whole file dropped it and the guard before the write did not run:
 #    a change through the shell, a step that ran out of time): the model puts it back.
-# 7. A plan's file (odexis/plans/) whose closing is still open while "Open work" no longer names
+# 6. A plan's file (odexis/plans/) whose closing is still open while "Open work" no longer names
 #    the plan (the conversation that finishes a plan has not read the plan skill; the file's own
 #    last section says how it is closed, and this is the net under it): the model closes it.
-# No fact but the fifth, the sixth and the seventh is said from a reply that a note already
-# continued (the thread's note is often followed by a change of the status file through the shell
-# and its commit, and the history written then must not stay behind, nor a block that such a
-# change dropped, nor a plan that the same reply finished): a reply is continued once, in those
-# cases up to four times (the thread's or the size note, the sixth, the fifth, the seventh). The
-# fifth has no mark of its own and comes again if a continued reply once more changes and commits
-# the status file in one command; the tool's own cap bounds that and anything beyond.
+# No fact but the fifth and the sixth is said from a reply that a note already continued (a change
+# through the shell after the thread's note can drop the block, and the same reply can finish a
+# plan): a reply is continued once, in those cases up to three times.
 # Before all of them it keeps what left the status file (common.sh, keep_history): the one file
 # it writes into the project, in odexis/history/.
 # It also ages the list of commands the user was asked about (shell-read.sh), so that a yes is
 # good for the reply it was given in or the next one.
 # Its own notes live in the plugin's data folder, or in the project's .git folder where the tool
 # gives the plugin none.
-input="$(cat)"
+IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
-. "$(dirname "$0")/common.sh"
+. "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"
 status="$proj/odexis/status.md"
 [ -f "$status" ] || exit 0
 # Grok Build starts this step once more when the session closes: nothing said then would reach a
 # model, and what it noted as said would be missing when the conversation is opened again.
 if [ "$tool" = grok ]; then case "$input" in *'"reason":"end_turn"'* | *'"reason": "end_turn"'*) ;; *) exit 0 ;; esac; fi
 keep_history
-# Kept only now, and the status file is already committed (it was changed and committed in one
-# shell command, where no step runs in between): the month's file would stay behind the commit.
+# Kept only after the status file was committed: the month's file would stay behind that commit.
 late=""
 if [ "${kept:-0}" -gt 0 ] && [ -n "$added" ] && git -C "$proj" ls-files --error-unmatch odexis/status.md >/dev/null 2>&1 &&
    [ -z "$(git -C "$proj" status --porcelain -- odexis/status.md 2>/dev/null)" ]; then
@@ -49,7 +42,7 @@ if [ "${kept:-0}" -gt 0 ] && [ -n "$added" ] && git -C "$proj" ls-files --error-
 fi
 # The size of the status file: $size is the sentence to say, empty when there is nothing to say.
 size=""
-words=$(wc -w < "$status" | tr -d ' ')
+words=$(wc -w < "$status"); words="${words//[^0-9]/}"
 if [ -n "$mark" ]; then
   if [ "${words:-0}" -le "$MEASURE" ]; then
     rm -f "$mark" 2>/dev/null
@@ -66,10 +59,10 @@ if [ -z "$data" ] || [ -z "$sid" ]; then
   [ -n "$size" ] && { say_size; go_on "odexis: $size$END"; }
   exit 0
 fi
-mkdir -p "$data/sessions" 2>/dev/null
+[ -d "$data/sessions" ] || mkdir -p "$data/sessions" 2>/dev/null
 # A command the user was asked about passes in this reply or the next one, not later.
 if ! going_on; then
-  rm -f "$data/sessions/$sid.asked.old" 2>/dev/null
+  [ -f "$data/sessions/$sid.asked.old" ] && rm -f "$data/sessions/$sid.asked.old" 2>/dev/null
   [ -f "$data/sessions/$sid.asked" ] && mv -f "$data/sessions/$sid.asked" "$data/sessions/$sid.asked.old" 2>/dev/null
 fi
 
@@ -82,7 +75,7 @@ if [ -n "$work" ]; then
   if [ ! -f "$wfile" ]; then
     printf '%s\n%s\n' "$work" "$st" > "$wfile" 2>/dev/null
   else
-    bwork="$(sed -n 1p "$wfile")"; bst="$(sed -n 2p "$wfile")"
+    bwork=""; bst=""; { IFS= read -r bwork; IFS= read -r bst; } < "$wfile"
     if [ "$work" != "$bwork" ]; then
       if [ "$st" != "$bst" ] || [ "$(cat "$nfile" 2>/dev/null)" = "$work" ] || going_on; then
         printf '%s\n%s\n' "$work" "$st" > "$wfile" 2>/dev/null   # settled: brought up to date, asked once already, or this reply was itself sent on by a note
@@ -105,7 +98,7 @@ if [ -n "$size" ]; then
   exit 0
 fi
 
-# --- 6. the header block is gone
+# --- 5. the header block is gone
 latetxt=""; [ -n "$late" ] && latetxt=", together with this month's file under odexis/history/, which is added to Git and not yet committed"
 if [ -n "$lost" ] && [ ! -f "$data/sessions/$sid.headsaid" ] && : > "$data/sessions/$sid.headsaid"; then
   go_on "odexis: the header block at the very top of odexis/status.md is gone (the import does not show it, so a rewrite of the file drops it). Put these lines back at its very top, as they are, with an empty line after them, and commit the file if the project commits its work$latetxt:
@@ -114,13 +107,7 @@ Your reply to the user stands as it is: repeat none of it, and say nothing of th
   exit 0
 fi
 
-# --- 5. the history written after the commit
-if [ -n "$late" ]; then   # also from a continued reply: it does not come again when the model only commits, since nothing leaves the file then
-  go_on "odexis: lines left odexis/status.md in this reply and the file was committed before odexis could keep them. They are now in odexis/history/, and that file is added to Git: commit it now, by itself. Your reply to the user stands as it is: repeat none of it, and say nothing of this note."
-  exit 0
-fi
-
-# --- 7. a plan's file whose closing is still open, while "Open work" no longer names the plan
+# --- 6. a plan's file whose closing is still open, while "Open work" no longer names the plan
 # Also from a continued reply (the reply that finishes a plan is mostly one the thread's note
 # continued), once in a conversation. Only where a plan exists, and only the twenty files changed
 # last are looked at, in one search, so the cost does not grow with the years' plans (a plan left

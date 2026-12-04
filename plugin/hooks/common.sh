@@ -13,7 +13,15 @@ else
     *) [ -z "$CLAUDE_PROJECT_DIR" ] && [ -n "$PLUGIN_ROOT$CODEX_HOME" ] && tool=codex ;;
   esac
 fi
-field1() { printf '%s' "$input" | tr -d '\r\n' | sed -n -E "s/.*\"($1)\"[[:space:]]*:[[:space:]]*\"((\\\\.|[^\"\\\\])*)\".*/\\2/p" | head -n 1; }
+# The text value of a field of the input, cut out by the shell itself where it is named once.
+field1() {
+  local r v=""
+  case "$input" in *"\"$1\""*) ;; *) return 0 ;; esac
+  r="${input#*\"$1\"}"; r="${r#"${r%%[![:space:]]*}"}"
+  case "$r" in *"\"$1\""*) ;; :*) r="${r#:}"; r="${r#"${r%%[![:space:]]*}"}"; case "$r" in \"*\"*) v="${r#\"}"; v="${v%%\"*}" ;; esac ;; esac
+  case "$v" in "" | *\\) ;; *) printf '%s' "$v"; return 0 ;; esac
+  printf '%s' "$input" | tr -d '\r\n' | sed -n -E "s/.*\"($1)\"[[:space:]]*:[[:space:]]*\"((\\\\.|[^\"\\\\])*)\".*/\\2/p" | head -n 1
+}
 proj="$CLAUDE_PROJECT_DIR"
 if [ -z "$proj" ]; then
   proj="$(printf '%s' "$input" | tr -d '\r\n' | sed -n -E 's/.*"(workspacePaths)"[[:space:]]*:[[:space:]]*\[[[:space:]]*"((\\.|[^"\\])*)".*/\2/p' | head -n 1)"
@@ -134,8 +142,7 @@ fi
 # appended, as it was, to odexis/history/<year>-<month>.md, under the day it left. So the model
 # only has to keep the status file short: what it deletes or replaces there is not lost, and no
 # sentence has to ask for a move. Headings, the header block, empty lines and a "(none)" or
-# "(none yet)" mark are not lines; a
-# line whose box alone changed ([ ] to [x]) has not left. The copy the file is compared with
+# "(none yet)" mark are not lines; a line whose box alone changed ([ ] to [x]) has not left. The copy the file is compared with
 # lives in the project's Git folder (never among its files, and the same for every tool), or in
 # the step's own notes where the folder keeps no history; where there is no copy yet, the last
 # committed state of the file is the copy. The copy moves on only when what left was written:
@@ -163,12 +170,15 @@ keep_history() {
   status_store
   [ -n "$store" ] || return 0
   mark="$store.mark"
-  mkdir -p "${store%/*}" 2>/dev/null
+  [ -d "${store%/*}" ] || mkdir -p "${store%/*}" 2>/dev/null
   mkdir "$store.lock" 2>/dev/null || { find "$store.lock" -maxdepth 0 -mmin +1 -exec rmdir {} \; 2>/dev/null; return 0; }   # another step is at it; a lock left behind is cleared after a minute
   # The header block as it last was (the odexis_ fields), for the end-of-reply step to give back
   # when a write dropped it and the guard before the write did not run. $lost holds it then.
   lost=""
-  headnow="$(tr -d '\r' < "$st" | awk 'NR==1 { sub(/^\357\273\277/, ""); if ($0 != "---") exit; print; next } { print } $0 == "---" { exit }')"
+  headnow=""
+  { IFS= read -r hl; hl="${hl%$'\r'}"; hl="${hl#$'\357\273\277'}"
+    [ "$hl" = "---" ] && { headnow="$hl"; while IFS= read -r hl || [ -n "$hl" ]; do hl="${hl%$'\r'}"; headnow="$headnow"$'\n'"$hl"; [ "$hl" = "---" ] && break; done; }
+  } < "$st"
   case "$headnow" in
     *odexis_*) printf '%s\n' "$headnow" > "$store.head" 2>/dev/null ;;
     *) [ -f "$store.head" ] && grep -q '^## odexis' "$proj/AGENTS.md" 2>/dev/null && lost="$(cat "$store.head")" ;;

@@ -6,9 +6,9 @@
 # The first of the two that says something is passed on. The guard runs without the carrier of
 # the start line (ODEXIS_NO_CARRY): a start line it gave would count as its answer, and the second
 # step would not run; the second step, when it has nothing to say, gives the line.
-input="$(cat)"
+IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors are nobody's to read
-d="$(dirname "$0")"
+d="${0%[/\\]*}"; [ -f "$d/common.sh" ] || d="$(dirname "$0")"
 out=""
 case "$input" in *status.md*) out="$(printf '%s' "$input" | ODEXIS_NO_CARRY=1 bash "$d/header.sh")" ;; esac
 [ -n "$out" ] || out="$(printf '%s' "$input" | bash "$d/shell-read.sh")"

@@ -2,6 +2,24 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.6.0 (2026-12-04)
+
+The automatic steps start fewer programs and are faster.
+
+### Changed
+
+- The automatic steps start fewer programs and are faster. Measured on Windows, median of 15 on a quiet machine: at the end of a reply 1.4 s to 0.9 s, before a shell command 0.7 s to 0.3 s, at the start of a conversation 1.9 s to 1.4 s.
+- When lines left `odexis/status.md` and the file was committed in the same shell command, odexis no longer sends the model on for a turn of its own to commit the month's history file; the file is added to Git and goes with the project's next commit.
+
+### Fixed
+
+- When several helpers were started in one message, the note about the second helper could come several times; it comes once.
+- Sentences of the README and `SECURITY.md` that said more than is true ("the same protections" in the four tools, "what no longer helps is pruned" without saying that you start it, "it is short") now say what is true.
+
+### What you need to do
+
+- Nothing. Update odexis as you usually do; the new steps are used from the next conversation.
+
 ## 1.5.1 (2026-12-03)
 
 Setup was tried in Grok Build with Grok Build's own model. Nothing in what odexis does changes.
@@ -20,7 +38,7 @@ odexis moves from Cursor to Grok Build, the program Cursor's terminal program be
 
 ### New
 
-- odexis works in Grok Build (the command `grok`): the same setup, the same thread across conversations, the same protections. Install it with `grok plugin marketplace add korpinar/odexis` and `grok plugin install odexis --trust`; setup is `/setup` there. The automatic steps were tried with the real program on Windows and on Linux, against a stand-in model that sent it scripted work; setup from its first message to its last has not yet been tried with Grok Build's own model.
+- odexis works in Grok Build (the command `grok`): the same setup, the same thread across conversations, the same protections. Install it with `grok plugin marketplace add <owner>/<repository>` and `grok plugin install odexis --trust`; setup is `/setup` there. The automatic steps were tried with the real program on Windows and on Linux, against a stand-in model that sent it scripted work; setup from its first message to its last has not yet been tried with Grok Build's own model.
 - In Grok Build the project's rules on secret files and on asking before work is sent are read by Grok Build itself. odexis's steps add the rule on secret files for commands the tool does not look into, the block on writing outside the project's folder, and the guard that keeps the top lines of the record of where things stand.
 
 ### Changed

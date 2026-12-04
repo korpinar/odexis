@@ -3,9 +3,9 @@
 # (common.sh, keep_history) and added to the project's next commit, so that it is there before
 # the work is committed. The model is told in one line, beside the edit's result, only when
 # something was kept.
-input="$(cat)"
+IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
-. "$(dirname "$0")/common.sh"
+. "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"
 case "$input" in *status.md*) ;; *) exit 0 ;; esac
 keep_history
 [ "${kept:-0}" -gt 0 ] || exit 0

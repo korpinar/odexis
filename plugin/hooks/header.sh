@@ -6,9 +6,9 @@
 # block in the reason, so the model writes it again with the block on top. An edit of some lines
 # is not looked at: that is how a removal takes odexis's fields out. Should this step not run
 # (a change through the shell, a step out of time), the end-of-reply step sees the block gone.
-input="$(cat)"
+IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors are nobody's to read
-. "$(dirname "$0")/common.sh"
+. "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"
 st="$proj/odexis/status.md"
 [ -f "$st" ] || exit 0
 flat="${input//$'\r'/}"; flat="${flat//$'\n'/}"
