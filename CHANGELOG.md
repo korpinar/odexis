@@ -2,6 +2,18 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.6.1 (2026-12-04)
+
+odexis asks for fewer extra turns while helpers work in the background.
+
+### Changed
+
+- In Claude Code, while helpers run in the background, odexis no longer sends the model on at the end of each reply to bring `odexis/status.md` up to date: it asks once, when all helpers are back (after six replies at the latest). The note about a second helper comes once, beside that helper's result, and is not repeated at the end of the reply.
+
+### What you need to do
+
+- Nothing. Update odexis as you usually do; the new steps are used from the next conversation.
+
 ## 1.6.0 (2026-12-04)
 
 The automatic steps start fewer programs and are faster.

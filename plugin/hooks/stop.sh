@@ -6,7 +6,7 @@
 # 2. The "Corrections" section of odexis/status.md changed since the conversation began and now
 #    holds two or more corrections (the only case in which one may have come twice).
 # 3. Two or more helpers were started in the conversation (the only case in which the same side
-#    job may have been handed to a helper twice).
+#    job may have been handed to a helper twice), where helper.sh could not say it.
 # 4. The status file holds more words than its measure, and a tenth more than when this was last
 #    said (so a file that the model cut down as far as the work allows is not spoken of again
 #    until it has grown further). Said together with fact 1 when both hold.
@@ -60,7 +60,6 @@ if [ -z "$data" ] || [ -z "$sid" ]; then
   exit 0
 fi
 [ -d "$data/sessions" ] || mkdir -p "$data/sessions" 2>/dev/null
-# A command the user was asked about passes in this reply or the next one, not later.
 if ! going_on; then
   [ -f "$data/sessions/$sid.asked.old" ] && rm -f "$data/sessions/$sid.asked.old" 2>/dev/null
   [ -f "$data/sessions/$sid.asked" ] && mv -f "$data/sessions/$sid.asked" "$data/sessions/$sid.asked.old" 2>/dev/null
@@ -79,7 +78,13 @@ if [ -n "$work" ]; then
     if [ "$work" != "$bwork" ]; then
       if [ "$st" != "$bst" ] || [ "$(cat "$nfile" 2>/dev/null)" = "$work" ] || going_on; then
         printf '%s\n%s\n' "$work" "$st" > "$wfile" 2>/dev/null   # settled: brought up to date, asked once already, or this reply was itself sent on by a note
+        [ -f "$nfile.held" ] && rm -f "$nfile.held" 2>/dev/null
+      # While helpers run in the background (Claude Code's input names them) nothing is said, for
+      # six ends of a reply at most: each helper that comes back ends one.
+      elif case "$input" in *'"type":"subagent"'* | *'"type": "subagent"'*) hn="$(cat "$nfile.held" 2>/dev/null)"; hn=$((${hn//[^0-9]/} + 1)); [ "$hn" -le 6 ] ;; *) false ;; esac; then
+        echo "$hn" > "$nfile.held" 2>/dev/null; exit 0
       else
+        [ -f "$nfile.held" ] && rm -f "$nfile.held" 2>/dev/null
         printf '%s\n' "$work" > "$nfile" 2>/dev/null
         [ -n "$size" ] && say_size
         go_on "odexis: files of this project changed in this conversation and odexis/status.md did not. Bring odexis/status.md up to date now, with the file tools: \"Where we left off\" says in a line or two where things stand (replace what is stale), \"Open work\" loses what is finished and gains what is still to do; what only time or the user brings is a line under \"Waiting\" where the file has that heading, otherwise under \"Open work\".${size:+ Also: $size}$END"
@@ -109,14 +114,10 @@ fi
 
 # --- 6. a plan's file whose closing is still open, while "Open work" no longer names the plan
 # Also from a continued reply (the reply that finishes a plan is mostly one the thread's note
-# continued), once in a conversation. Only where a plan exists, and only the twenty files changed
-# last are looked at, in one search, so the cost does not grow with the years' plans (a plan left
-# open behind twenty newer ones is not spoken of). A plan is named by its file's whole path.
-# Like the second and the third fact it needs the conversation's name and a place for the step's
-# notes, and is not said where the tool gives neither. The search is made only when the status
-# file or the number of plan files is another than at the last search of this conversation, so a
-# reply that changed neither starts no program here (one, for the status file's checksum, in a
-# folder without a Git history, where the thread's part has not taken it).
+# continued), once in a conversation. Only the twenty plan files changed last are looked at, in
+# one search, so the cost does not grow with the years' plans. A plan is named by its file's
+# whole path. The search is made only when the status file or the number of plan files is another
+# than at the last search of this conversation: a reply that changed neither starts no program.
 psaid="$data/sessions/$sid.plansaid"
 plook="$data/sessions/$sid.planlook"
 pkey=""; pold=""
