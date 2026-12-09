@@ -1,14 +1,10 @@
 #!/bin/bash
-# odexis, session start: reports facts about the project's odexis files and gives no orders. The
-# files it writes: what left the status file since the last look is kept in odexis/history/, and a
-# status file that lost its header block gets it back, once. On
-# Windows, where the status header says so, it also sets the system's hidden mark on the tools' own
-# folders (the block at the end). Silent in a project that has nothing to do with odexis.
+# odexis, session start: reports facts about the project's odexis files and gives no orders. It keeps what left the status file in odexis/history/, restores a lost header block
+# once, and on Windows sets the hidden mark on the tools' own folders (the block at the end). Silent in a project that has nothing to do with odexis.
 IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
 . "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"
 status="$proj/odexis/status.md"
-# The two commands only the user starts, the way this tool starts them.
 case "$tool" in grok) SETUP=/setup; PRUNE=/prune ;; codex) SETUP='$odexis:setup'; PRUNE='$odexis:prune' ;; *) SETUP=/odexis:setup; PRUNE=/odexis:prune ;; esac
 loads=0
 [ -f "$proj/CLAUDE.md" ] && grep -q '@odexis/status\.md' "$proj/CLAUDE.md" 2>/dev/null && loads=1
@@ -21,24 +17,13 @@ if [ ! -f "$status" ] && [ "$loads" = 0 ]; then
 fi
 
 # Header fields, between the first two --- lines of the status file.
-# A carriage return or a byte-order mark must not hide the header.
 read_head() { head_block="$(tr -d '\r' < "$status" | awk 'NR==1{sub(/^\357\273\277/,"")} NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} NR>1{print}')"; }
 head_block=""; restored=""
 nl=$'\n'; cr=$'\r'   # in a variable: an old bash does not read $'...' inside a quoted ${...}
-# A status file that lost its header block (a write of the whole file before the guard existed, a
-# change outside the tool) gets it back here, before the conversation's baselines are taken, so
-# that the restore is no change of this conversation: the block as the steps last saw it, else as
-# the last commit that had one holds it. Looked for once for a project's copy (the note is
-# written before the search, so a search that runs out of time is not made again, and a block
-# that goes again between two conversations is not put back here), never where the start file no longer has its odexis
-# section (a removal takes the fields out on purpose), and only where the file begins with a
-# heading or with text (another block, a byte-order mark or an empty first line: left alone) and
-# has no field of odexis further down (a block that text was written above). Only a whole block,
-# closed by its --- line, is put back.
-# One start at a time (the lock of keep_history). The file keeps the time of its last change.
-# Costs nothing while the block is there.
-# A whole block: a --- line, then only lines of fields, then a --- line. A header that lost its
-# closing line would otherwise reach down to the next --- of the text (a rule between sections).
+# A status file that lost its header block gets it back once, before the baselines are taken: the block as the steps last saw it, else as the last commit that had one holds it.
+# The note is written before the search (a search that runs out of time is not repeated). Not where the start file lost its odexis section (a removal), nor where the file begins with
+# another block, a byte-order mark or an empty line, nor where fields of odexis stand further down. Only a whole block (a --- line, lines of fields, a --- line) is put back.
+# One start at a time (the lock of keep_history); the file keeps the time of its last change.
 whole() {
   local b="$1" l
   case "$b" in ---"$nl"*odexis_*"$nl"---) ;; *) return 1 ;; esac
@@ -105,9 +90,7 @@ if [ ! -f "$status" ]; then
 fi
 keep_history   # what left the status file between two conversations (an edit by hand, another tool) is kept too
 
-# A fact that is worth telling the user is given once in a conversation: a session that is
-# resumed or compacted starts again and would bring the same sentence back, and the model told
-# it again. What was given is kept without its numbers, which change as the work moves.
+# A fact worth telling the user is given once in a conversation (a resumed or compacted session starts again); what was given is kept without its numbers.
 fact() {
   local k
   given=""
@@ -119,14 +102,9 @@ fact() {
   fi
   out="$out $1"; given=1
 }
-# The two facts that only a prune settles (an old prune, a changed model) are given again only
-# after thirty days: said in every new conversation they would be told to the user every day of a
-# project that is never pruned. The day they were last given is kept beside the step's copy of
-# the status file, with what the fact was about (the model's name), so that another model within
-# the thirty days is still told; where the step has no such place they are given as before. The
-# day is that of the start that gave the fact to the model, whether or not it reached the user.
-# In Grok Build the line waits for a tool call (common.sh, say), so the day is written beside its
-# place and moved there by the step that gives the line.
+# The facts that only a prune settles, and the backup's, are given again only after thirty days: the day is kept beside the step's copy of the status file with what the fact was about
+# (the model's name, the backup's date), so that another model or a newer backup is told. Without such a place they are given every time. In Grok Build the line waits for a tool call
+# (common.sh, say), so the day is written beside its place and moved there by the step that gives the line.
 due() {   # $1: the fact's name, $2: what it is about, $3: "look" = only ask, note nothing yet
   [ -n "$mark" ] || return 0
   local f="${mark%.mark}.told-$1" now last="" about=""
@@ -146,9 +124,7 @@ due() {   # $1: the fact's name, $2: what it is about, $3: "look" = only ask, no
 out="odexis: odexis/status.md was last changed on $(date -r "$status" +%Y-%m-%d 2>/dev/null || stat -f %Sm -t %Y-%m-%d "$status" 2>/dev/null)."
 
 [ -n "$restored" ] && fact "The header block of odexis/status.md was gone and odexis put it back as it last was (the file shows as changed for that)."
-# The fields are read in one pass by the shell itself: a pipeline of four programs for each field
-# was a second of every start on Windows, where starting a program is slow. The first line of a
-# field counts; its value loses the blanks around it and one quote mark at each end.
+# The fields are read in one pass by the shell itself (a program per field was a second on Windows); the first line of a field counts.
 unset pruned files pmodel installed folders
 rest="$head_block$nl"
 while [ -n "$rest" ]; do
@@ -186,21 +162,14 @@ else
       [[ "$pruned" < "$limit" ]] && due prune && fact "The last prune was on $pruned, more than three months ago. This is worth telling the user once: $PRUNE is started by the user."
       ;;
   esac
-  # The tool does not always give the model name; a suffix such as [1m] is not part of it.
   model="$(field1 model)"; [ -n "$model" ] || model="$(field1 modelName)"; model="${model%%\[*}"
   [ "$model" = auto ] && model=""   # Antigravity's name for "the tool chooses": not a model
-  # Without this session's model nothing can be compared here, and nothing is said: a sentence that
-  # left the comparison to the model was passed on to the user although nothing had changed.
+# Without this session's model nothing can be compared, and nothing is said.
   if [ -n "$pmodel" ] && [ -n "$model" ] && [ "$model" != "$pmodel" ] && due model "$model"; then
     fact "This session's model is $model; the model at the last prune was $pmodel. This is worth telling the user once: $PRUNE is started by the user."
   fi
 fi
-# What waits: the lines under "Waiting" of the status file (what only time or the user brings).
-# Their count is given when the lines are new or changed, and again after thirty days: said at
-# every start, a line nobody answers would be raised with the user in every conversation.
-# Read by the shell itself; a status file without the heading costs one pass over its lines.
-# Not in a project odexis was removed from (the start file's odexis section is the measure), and
-# not where the step has no place for its notes: there it could not tell whether it was said.
+# What waits: the lines under "Waiting" of the status file. Their count is given when they are new or changed, and after thirty days; not where odexis was removed (no odexis section) or the step has no place for its notes.
 waits=""; nwait=0; on=""
 while IFS= read -r l || [ -n "$l" ]; do
   l="${l%$cr}"
@@ -210,25 +179,31 @@ while IFS= read -r l || [ -n "$l" ]; do
     '- '* | '* '*) [ -n "$on" ] && { nwait=$((nwait + 1)); waits="$waits | $l"; } ;;
   esac
 done < "$status"
-# Noted as given only when the sentence went out: in a resumed conversation that already had
-# it, changed lines are told at the next conversation's start.
+# Noted as given only when the sentence went out.
 if [ "$nwait" -gt 0 ] && [ -n "$mark" ] && grep -q '^## odexis' "$proj/AGENTS.md" 2>/dev/null && due waiting "$waits" look; then
   fact "Lines under \"Waiting\" in odexis/status.md: $nwait (what only the user or a date brings). This is worth telling the user once: say what waits for them."
   [ -n "$given" ] && due waiting "$waits"
 fi
+# The last backup (odexis/backup.txt: place=, date=, epoch=), told when it is over seven days old.
+bplace=""; bdate=""; bepoch=""
+if [ -f "$proj/odexis/backup.txt" ]; then
+  while IFS= read -r l || [ -n "$l" ]; do
+    l="${l%$cr}"
+    case "$l" in place=*) bplace="${l#place=}" ;; date=*) bdate="${l#date=}" ;; epoch=*) bepoch="${l#epoch=}" ;; esac
+  done < "$proj/odexis/backup.txt"
+fi
+case "$bepoch" in '' | *[!0-9]*) bepoch="" ;; esac
+if [ -n "$bplace" ] && [ -n "$bdate" ] && [ -n "$bepoch" ] && [ "${#bepoch}" -le 12 ] &&
+   [ $(( ${EPOCHSECONDS:-$(date +%s)} - 10#$bepoch )) -gt 604800 ] &&
+   grep -q '^## odexis' "$proj/AGENTS.md" 2>/dev/null && due backup "$bdate" look; then
+  fact "The last backup of this project was made on $bdate, more than seven days ago. This is worth telling the user once: a new one is made when they ask for a backup."
+  [ -n "$given" ] && due backup "$bdate"
+fi
 say "$out"
 
-# The tools' own folders out of sight. Windows shows names that begin with a dot (the other
-# systems' file managers hide them by themselves), so where the header says so the system's
-# hidden mark is set on those folders: at the project's top, and one level down, where a work
-# folder keeps its own skills. A folder is marked once (the list lies beside the step's copy of
-# the status file, never among the project's files), so the start of a conversation costs nothing
-# after the first; a clone gets the mark again, since the list does not travel with it, and a
-# folder made later gets it at the next start (one that was deleted and made again under the
-# same name does not). A file is never marked (a marked file cannot be written again), and a
-# link is left alone. Where a header that is still there no longer has the line, or has it with
-# another value (the user's choice, or a removal), the mark is taken off the listed folders and the
-# list goes; a header block that a write dropped for a moment changes nothing. Nothing is said of it.
+# The tools' own folders out of sight on Windows, where the header says so: the hidden mark is set once on each, at the project's top and one level down (the list lies beside the step's
+# copy of the status file). A file is never marked (a marked file cannot be written again), a link is left alone. Where the header no longer has the line, or another value, the mark
+# is taken off and the list goes; a header block that a write dropped for a moment changes nothing. Nothing is said of it.
 case "$OSTYPE" in
   msys* | cygwin* | win32*)
     if [ -n "$mark" ]; then

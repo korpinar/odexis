@@ -1,37 +1,12 @@
 #!/bin/bash
-# odexis, end of a reply. Six facts, each said at most once for what it is about (the fifth and the sixth once in a conversation):
-# 1. The thread: files of the project changed since the conversation's last settled state and
-#    odexis/status.md did not. The model goes on once and brings the status file up to date
-#    (a sentence in the start file asked for the same and was forgotten after small work).
-# 2. The "Corrections" section of odexis/status.md changed since the conversation began and now
-#    holds two or more corrections (the only case in which one may have come twice).
-# 3. Two or more helpers were started in the conversation (the only case in which the same side
-#    job may have been handed to a helper twice), where helper.sh could not say it.
-# 4. The status file holds more words than its measure, and a tenth more than when this was last
-#    said (so a file that the model cut down as far as the work allows is not spoken of again
-#    until it has grown further). Said together with fact 1 when both hold.
-# 5. The header block of the status file is gone while the start file still has its odexis
-#    section (a write of the whole file dropped it and the guard before the write did not run:
-#    a change through the shell, a step that ran out of time): the model puts it back.
-# 6. A plan's file (odexis/plans/) whose closing is still open while "Open work" no longer names
-#    the plan (the conversation that finishes a plan has not read the plan skill; the file's own
-#    last section says how it is closed, and this is the net under it): the model closes it.
-# No fact but the fifth and the sixth is said from a reply that a note already continued (a change
-# through the shell after the thread's note can drop the block, and the same reply can finish a
-# plan): a reply is continued once, in those cases up to three times.
-# Before all of them it keeps what left the status file (common.sh, keep_history): the one file
-# it writes into the project, in odexis/history/.
-# It also ages the list of commands the user was asked about (shell-read.sh), so that a yes is
-# good for the reply it was given in or the next one.
-# Its own notes live in the plugin's data folder, or in the project's .git folder where the tool
-# gives the plugin none.
+# odexis, end of a reply: six facts, each said at most once for what it is about (5 and 6 once in a conversation): 1 the thread (project files changed, the status file not); 2 two or more corrections; 3 two or more helpers; 4 the status file over its measure;
+# 5 the header block gone; 6 a plan's closing open while "Open work" no longer names it. Only 5 and 6 are said from a reply a note already continued. First it keeps what left the status file (common.sh), ages shell-read.sh's list; notes in the data folder or .git.
 IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
 . "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"
 status="$proj/odexis/status.md"
 [ -f "$status" ] || exit 0
-# Grok Build starts this step once more when the session closes: nothing said then would reach a
-# model, and what it noted as said would be missing when the conversation is opened again.
+# Grok Build starts this step again when the session closes: nothing said then reaches a model.
 if [ "$tool" = grok ]; then case "$input" in *'"reason":"end_turn"'* | *'"reason": "end_turn"'*) ;; *) exit 0 ;; esac; fi
 keep_history
 # Kept only after the status file was committed: the month's file would stay behind that commit.
@@ -79,8 +54,7 @@ if [ -n "$work" ]; then
       if [ "$st" != "$bst" ] || [ "$(cat "$nfile" 2>/dev/null)" = "$work" ] || going_on; then
         printf '%s\n%s\n' "$work" "$st" > "$wfile" 2>/dev/null   # settled: brought up to date, asked once already, or this reply was itself sent on by a note
         [ -f "$nfile.held" ] && rm -f "$nfile.held" 2>/dev/null
-      # While helpers run in the background (Claude Code's input names them) nothing is said, for
-      # six ends of a reply at most: each helper that comes back ends one.
+      # While helpers run in the background nothing is said, for six ends of a reply at most.
       elif case "$input" in *'"type":"subagent"'* | *'"type": "subagent"'*) hn="$(cat "$nfile.held" 2>/dev/null)"; hn=$((${hn//[^0-9]/} + 1)); [ "$hn" -le 6 ] ;; *) false ;; esac; then
         echo "$hn" > "$nfile.held" 2>/dev/null; exit 0
       else
@@ -113,11 +87,8 @@ Your reply to the user stands as it is: repeat none of it, and say nothing of th
 fi
 
 # --- 6. a plan's file whose closing is still open, while "Open work" no longer names the plan
-# Also from a continued reply (the reply that finishes a plan is mostly one the thread's note
-# continued), once in a conversation. Only the twenty plan files changed last are looked at, in
-# one search, so the cost does not grow with the years' plans. A plan is named by its file's
-# whole path. The search is made only when the status file or the number of plan files is another
-# than at the last search of this conversation: a reply that changed neither starts no program.
+# Also from a continued reply, once in a conversation. Only the twenty plan files changed last are looked at, in one search; a plan is named by its whole path.
+# The search is made only when the status file or the number of plan files changed since the last one: a reply that changed neither starts no program.
 psaid="$data/sessions/$sid.plansaid"
 plook="$data/sessions/$sid.planlook"
 pkey=""; pold=""

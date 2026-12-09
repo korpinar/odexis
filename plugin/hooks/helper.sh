@@ -1,8 +1,6 @@
 #!/bin/bash
-# odexis, after a helper was started: counts it for this conversation, in the step's own notes,
-# and changes no file of the project. At the second helper (the only case in which the same side
-# job may have been handed to a helper twice) the model is told once: in Claude Code and Grok Build here,
-# beside the helper's result, in the other tools by the end-of-reply step, which reads the count.
+# odexis, after a helper was started: counts it for this conversation in the step's notes, changes no file of the project. At the second helper the model is told once, beside the helper's result
+# (Claude Code, Grok Build) or by the end-of-reply step, which reads the count (the other tools).
 IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
 . "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"

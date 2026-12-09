@@ -1,6 +1,6 @@
 ---
 name: prune
-description: Proposes in one list, with reasons, what the project no longer needs (rules, skills, lessons, files, records grown too large) and removes it after one yes. Started only by the user.
+description: Proposes, with reasons, what the project no longer needs and removes it after one yes. Started only by the user.
 disable-model-invocation: true
 ---
 

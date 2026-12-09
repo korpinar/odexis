@@ -1,6 +1,6 @@
 ---
 name: report
-description: Prepares a report to the makers of odexis about something of odexis that did not work or is missing, from what happened in this conversation; shows its exact text and after a yes gives a filled link to open; sends nothing itself. Use when the user asks to tell, report or pass on to odexis something that went wrong or that they miss, such as "report this to odexis". Not for a fault in the user's own project, and not for a report about the user's own work.
+description: Prepares a report to odexis's makers about something of odexis that did not work or is missing; shows its text and after a yes gives a filled link; sends nothing itself. Use when the user asks to report or pass on to odexis something that went wrong or that they miss ("report this to odexis"). Not for a fault in the user's own project or a report about their own work.
 ---
 
 # Reporting something to the makers of odexis
@@ -13,7 +13,7 @@ What leaves this computer is the user's decision. This skill prepares the report
    - What happened.
    - What they expected.
 
-   If what went wrong is not odexis's (the user's own files, the tool itself, another plugin), say so in one sentence and go on only if the user still wants the report. odexis is its skills (setup, plan, grow, prune, report), its line at the start of a conversation, its refusal of a shell command that names a file the project keeps from being read, and the files setup wrote.
+   If what went wrong is not odexis's (the user's own files, the tool itself, another plugin), say so in one sentence and go on only if the user still wants the report. odexis is its skills (setup, plan, grow, prune, report, backup), its line at the start of a conversation, its refusal of a shell command that names a file the project keeps from being read, and the files setup wrote.
 2. **Take out what is personal.** Names of people and businesses, e-mail addresses, phone numbers, the paths of folders (a file's own name stays where the fault needs it), passwords, keys and tokens, anything from a file the project keeps from being read, and whatever of the user's work the fault does not need. Put a word in square brackets in its place, such as `[name]` or `[folder]`.
 3. **Show the exact text**, in the user's language, as a form, and ask whether it may be prepared for sending:
 

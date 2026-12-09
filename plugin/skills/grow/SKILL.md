@@ -1,6 +1,6 @@
 ---
 name: grow
-description: Decides what the project should gain when a need has shown itself (a rule, a form, a skill, an agent or a setting), shows it and writes it after a yes. Use when a correction comes a second time, the user approves or repeats a format, the same text is pasted a third time, the same side job (a large read, a search, a review with fresh eyes) is handed to a helper a second time, or the user makes a standing request such as "always do it this way". Not for a correction seen for the first time.
+description: Decides what the project should gain when a need has shown itself (a rule, a form, a skill, an agent or a setting), shows it and writes it after a yes. Use when a correction comes a second time, the user approves or repeats a format, the same text is pasted a third time, the same side job is handed to a helper a second time, or the user makes a standing request ("always do it this way"). Not for a first correction.
 ---
 
 # Growing the project's own rules

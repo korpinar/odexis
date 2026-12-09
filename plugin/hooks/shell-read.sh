@@ -1,9 +1,6 @@
 #!/bin/bash
-# odexis, before a shell command (on Antigravity also before a file is read, and there and on
-# Grok Build before a file is written): applies the project's own Read(...) deny rules to the whole
-# command text. The tool applies them to the file commands it can analyze; a loop or a script
-# that names the file elsewhere in the command is not covered there. A rule the user takes out
-# of the project's settings is gone here too. Silent when no rule names anything in the command.
+# odexis, before a shell command (on Antigravity also before a file is read, and there and on Grok Build before a write): applies the project's Read(...) deny rules to the whole command text,
+# which the tool does only for the file commands it can analyze (a loop or script that names the file is not covered). Silent when no rule names anything in the command.
 IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
 . "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"
@@ -16,7 +13,6 @@ flat="$(printf '%s' "$input" | tr -d '\r\n')"
 case "$tool" in
   agy)   # the tool call's arguments (a command line, or the path of a file to read)
     cmd="$(printf '%s' "$flat" | sed -n -E 's/.*"toolCall"[[:space:]]*:[[:space:]]*\{.*"args"[[:space:]]*:[[:space:]]*\{(("(\\.|[^"\\])*"|[^{}"])*)\}.*/\1/p')"
-    # Arguments in a form not foreseen: the tool call whole, up to the input's next field.
     [ -z "$cmd" ] && case "$input" in *'"toolCall"'*) cmd="${input#*\"toolCall\"}"; cmd="${cmd%%,\"transcriptPath\"*}" ;; esac ;;
   *)     # a command line
     cmd="$(printf '%s' "$flat" | sed -n -E 's/.*"command"[[:space:]]*:[[:space:]]*"((\\.|[^"\\])*)".*/\1/p')"
@@ -25,9 +21,7 @@ case "$tool" in
 esac
 [ -n "$cmd" ] || exit 0
 
-# Two more of the project's settings, in the tools other than Claude Code (which applies them
-# itself): writing outside the project's folder, and asking the user before a command (Grok Build
-# reads the rules on asking itself, so there only the first).
+# Two more settings, for the tools other than Claude Code: no writing outside the folder, and asking before a command (Grok Build asks by itself).
 if [ "$tool" != claude ]; then
   norm() { # a path as one spelling: slashes, a drive as c:, small letters, and ".." taken out
     local p="${1//\\\\//}" o="" s; p="${p//\\//}"
@@ -45,8 +39,7 @@ if [ "$tool" != claude ]; then
   # Grok Build: this step is started before a command and before a write; what is no command is a write.
   [ "$tool" = grok ] && case "$flat" in *'"tool_name":"run_terminal_c'* | *'"tool_name": "run_terminal_c'* | *'"tool_name":"Shell"'* | *'"tool_name": "Shell"'* | *'"tool_name":"Bash"'* | *'"tool_name": "Bash"'*) ;; *) filetool=1 ;; esac
   case "$filetool" in 1)
-    # A file tool that writes: only where it writes is looked at, never what it writes (a line
-    # that names a secret file, as in .gitignore, is not a read of that file).
+    # A file tool that writes: only where it writes is looked at, never what it writes.
     if printf '%s' "$set_" | grep -Eq '"blockWritesOutsideWorkingDirectories"[[:space:]]*:[[:space:]]*true'; then
       tp="$(printf '%s' "$flat" | sed -n -E 's/.*"(Path|TargetFile|AbsolutePath|file_path|filePath|target_file|path)"[[:space:]]*:[[:space:]]*"((\\.|[^"\\])*)".*/\2/p')"
       tp="${tp//\\\"/}"; tp="${tp//\"/}"   # a path given as text inside text loses its inner quotes
@@ -81,14 +74,12 @@ if [ "$tool" != claude ]; then
       a="${rule#\"Bash(}"; a="${a%)\"}"; a="${a% \*}"; a="${a%:\*}"
       case "$a" in '' | *[!A-Za-z0-9\ ._-]*) continue ;; esac
       re="${a//./[.]}"; re="${re// /[[:space:]]+}"
-      # The rule's words anywhere a command may start. A text that only names them (a commit
-      # message) is asked about too: one question too many, never one too few.
+      # The rule's words anywhere a command may start; a text that only names them is asked about too (one question too many, never one too few).
       if [[ "$c2" =~ (^|[\;\&\|\(\"\'\`]|[[:space:]])$re([[:space:]]|[\;\&\|\)\"\'\`]|$) ]]; then
         key="$(printf '%s' "$c2" | cksum)"
         if [ -n "$data" ] && [ -n "$sid" ] && mkdir -p "$data/sessions" 2>/dev/null; then
           af="$data/sessions/$sid.asked"
-          # Asked in this reply or the one before: it passes now, once. (The end-of-reply step
-          # ages the list, so a question the user answered with no does not open the way later.)
+          # Asked in this reply or the one before: it passes now, once (the end-of-reply step ages the list).
           for f in "$af" "$af.old"; do
             if grep -qxF "$key" "$f" 2>/dev/null; then
               grep -vxF "$key" "$f" > "$f.new" 2>/dev/null; mv -f "$f.new" "$f" 2>/dev/null

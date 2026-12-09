@@ -2,6 +2,18 @@
 
 What changed for someone who uses odexis, newest first: what is new, then what was fixed, then anything you need to do. The numbers and dates are those of the releases on this repository's page.
 
+## 1.7.0 (2026-12-10)
+
+Say "take a backup" and get one zip file of the whole project folder in a place you name once.
+
+### New
+
+- A sixth skill, `backup`: say "take a backup" and the model makes one zip file of the whole project folder in a folder you name the first time (another disk or a synced folder also survives the loss of this disk). The zip holds every file as it is, with the history and the files Git ignores, secret files included and not encrypted. The script checks the zip against the folder before it says done and keeps the last five. It needs Python on the computer; a backup is opened by hand like any zip file. When the last backup is more than a week old, a line at the start of a conversation says so; nothing is said before a first backup.
+
+### What you need to do
+
+- Update odexis as you usually do; the new skill is there from the next conversation. In Codex: this update changes one of odexis's steps, so when Codex warns at start that hooks need review, open `/hooks` and trust odexis's steps again.
+
 ## 1.6.2 (2026-12-04)
 
 After you approve a plan you are told its name, and the README says what Codex really does with odexis's steps.

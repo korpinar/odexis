@@ -1,10 +1,5 @@
-# odexis, shared by the automatic steps: which tool is running, the project's folder, the
-# conversation's name, where the steps keep their own notes, and how each tool is answered.
-# Read with "." after the step has put its input into $input.
-# Tools: Claude Code names the project in the environment. Grok Build gives every step
-# GROK_HOOK_EVENT (its input carries Claude Code's field names and its own, among them
-# "hookEventName"). Antigravity's input is marked by "hookEventName" (camel case); Codex uses
-# Claude Code's names and sets PLUGIN_ROOT, not CLAUDE_PROJECT_DIR.
+# odexis, shared by the steps: which tool runs, the project's folder, the conversation's name, where the steps keep notes, how each tool is answered. Read with "." after $input is set.
+# Tools: Claude Code names the project in the environment; Grok Build sets GROK_HOOK_EVENT; Antigravity's input has "hookEventName"; Codex sets PLUGIN_ROOT, not CLAUDE_PROJECT_DIR.
 tool=claude
 if [ -n "$GROK_HOOK_EVENT" ]; then tool=grok
 else
@@ -13,7 +8,6 @@ else
     *) [ -z "$CLAUDE_PROJECT_DIR" ] && [ -n "$PLUGIN_ROOT$CODEX_HOME" ] && tool=codex ;;
   esac
 fi
-# The text value of a field of the input, cut out by the shell itself where it is named once.
 field1() {
   local r v=""
   case "$input" in *"\"$1\""*) ;; *) return 0 ;; esac
@@ -40,14 +34,8 @@ if [ -z "$data" ]; then   # no folder from the tool: the project's own Git folde
   [ -n "$gd" ] && data="$gd/odexis"
 fi
 
-# The state of the project's own files (everything but odexis/ and what Git ignores) as one
-# name. Up to 3,000 files: every file's path, size and time of its last change, so the name is
-# the same before and after a commit and another as soon as a file is added, changed or gone.
-# Above that the whole cannot be looked at within a step's time: the name is then the last
-# commit and what Git reports as changed or new (with those files' sizes and times), so there a
-# commit counts as a change too; with more than 3,000 entries in that report (a rename is two) nothing is said.
-# Nothing is written anywhere, and Git's own lock is not taken. Empty where the folder keeps no history.
-# Not seen: a change that keeps a file's size within the same second, work inside a submodule.
+# The state of the project's own files (all but odexis/ and what Git ignores) as one name. Up to 3,000 files: every path, size and time of change; above that the last commit plus
+# what Git reports as changed or new (so a commit counts as a change; over 3,000 entries nothing is said). Nothing is written, Git's lock is not taken. Empty where there is no history.
 work_sig() {
   git -C "$proj" rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 0
   (
@@ -58,7 +46,6 @@ work_sig() {
       git -c core.quotePath=false ls-files -c -o --exclude-standard -z -- . ':(exclude)odexis' 2>/dev/null |
         { xargs -0 stat "$@" 2>/dev/null; true; } | LC_ALL=C sort -u | cksum
     else
-      # One entry a line, names as they are (-z), without taking Git's lock or refreshing its index.
       st="$(git --no-optional-locks status --porcelain=v1 -z --untracked-files=all -- . ':(exclude)odexis' 2>/dev/null | tr '\0' '\n')"
       [ "$(printf '%s\n' "$st" | head -n 3001 | wc -l)" -gt 3000 ] && exit 0
       {
@@ -71,10 +58,7 @@ work_sig() {
 }
 
 esc() { local t="$1"; t="${t//\\/\\\\}"; t="${t//\"/\\\"}"; t="${t//$'\n'/\\n}"; t="${t//$'\t'/\\t}"; t="${t//$'\r'/}"; printf '%s' "$t"; }
-# A fact for the model at the start of a conversation. Grok Build passes nothing of a start step
-# on to its model: there the line waits in the steps' notes and goes with the first step before
-# or after a tool call that has nothing else to say (carry, below). A conversation in which no
-# such step runs (no command, no write, no helper) does not get the line.
+# A fact for the model at the start of a conversation. Grok Build passes nothing of a start step to its model: there the line waits in the steps' notes and goes with the first step that has nothing else to say (carry, below).
 say() {
   case "$tool" in
     agy) local t="${1//[\"\\]/}"; printf '%s\n' "{\"injectSteps\":[{\"systemMessage\":{\"systemMessage\":\"$t\"}}]}" ;;
@@ -111,13 +95,8 @@ refuse() {
     *) printf '%s\n' "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"$(esc "$1")\"}}" ;;
   esac
 }
-# The start line that waits (say, above), given to Grok Build's model beside a tool call. Run when
-# a step before or after a tool call ends; a step that said something itself ($spoke) leaves the
-# line for the next one. Taken by a rename, so that two steps at once do not both give it. The
-# days the start step noted for its once-a-month facts (session-start.sh, due) count only from
-# here on: a line that never went out has told nothing (a day noted since by another start is
-# not put back). What the tool then does with the line is not seen from here: its guide says a
-# call the user rejects at the approval window drops what a step added to it.
+# The start line that waits (say, above), given to Grok Build's model beside a tool call by a step that said nothing itself ($spoke). Taken by a rename, so that two steps do not both give it.
+# The days the start step noted for its once-a-month facts count only from here on.
 carry() {
   [ -z "$spoke" ] && [ -n "$data" ] && [ -n "$sid" ] && [ -f "$data/sessions/$sid.start" ] || return 0
   local f="$data/sessions/$sid.start" t ev=PreToolUse
@@ -138,17 +117,10 @@ if [ "$tool" = grok ]; then
   case "$GROK_HOOK_EVENT" in pre_tool_use | post_tool_use) [ -n "$ODEXIS_NO_CARRY" ] || trap carry EXIT ;; esac
 fi
 
-# The status file's past. Every line that left odexis/status.md since odexis last looked is
-# appended, as it was, to odexis/history/<year>-<month>.md, under the day it left. So the model
-# only has to keep the status file short: what it deletes or replaces there is not lost, and no
-# sentence has to ask for a move. Headings, the header block, empty lines and a "(none)" or
-# "(none yet)" mark are not lines; a line whose box alone changed ([ ] to [x]) has not left. The copy the file is compared with
-# lives in the project's Git folder (never among its files, and the same for every tool), or in
-# the step's own notes where the folder keeps no history; where there is no copy yet, the last
-# committed state of the file is the copy. The copy moves on only when what left was written:
-# a write that fails is tried again at the next look. Sets $kept to the number of lines kept,
-# $added when the month's file went into Git's index, $mark to the file of the size note, and
-# $lost to the header block as it last was when the file has none now.
+# The status file's past: every line that left odexis/status.md since odexis last looked is appended, as it was, to odexis/history/<year>-<month>.md under the day it left. Headings, the header block,
+# empty lines and a "(none)" mark are not lines; a line whose box alone changed has not left. The copy compared with lives in the project's Git folder, or the step's notes where there is no history;
+# with no copy yet, the last committed state is the copy; it moves on only when what left was written. Sets $kept, $added (the month's file went into Git's index), $mark (the size note's file)
+# and $lost (the header block as it last was, when the file has none now).
 MEASURE=1200   # words of odexis/status.md
 # Where the steps keep their notes on this project's status file: sets $store (empty where there
 # is no such place), and $gd and $pre where the folder keeps a Git history. Looked up once a step.
@@ -172,8 +144,7 @@ keep_history() {
   mark="$store.mark"
   [ -d "${store%/*}" ] || mkdir -p "${store%/*}" 2>/dev/null
   mkdir "$store.lock" 2>/dev/null || { find "$store.lock" -maxdepth 0 -mmin +1 -exec rmdir {} \; 2>/dev/null; return 0; }   # another step is at it; a lock left behind is cleared after a minute
-  # The header block as it last was (the odexis_ fields), for the end-of-reply step to give back
-  # when a write dropped it and the guard before the write did not run. $lost holds it then.
+  # The header block as it last was, for the end-of-reply step to give back when a write dropped it ($lost).
   lost=""
   headnow=""
   { IFS= read -r hl; hl="${hl%$'\r'}"; hl="${hl#$'\357\273\277'}"
@@ -187,8 +158,7 @@ keep_history() {
     { [ -n "$gd" ] && git -C "$proj" show "HEAD:${pre}odexis/status.md" > "$store.last" 2>/dev/null; } || cp "$st" "$store.last" 2>/dev/null
   fi
   if ! cmp -s "$st" "$store.last"; then
-    # Lines of the copy that are not in the file now. The file is read first, by name, so that an
-    # empty file is an empty set and not a mistake in the count of files.
+    # Lines of the copy that are not in the file now (the file is read first, by name).
     gone="$(ODEXIS_F="$st" awk '
       function key(s) { sub(/\r$/, "", s); sub(/[ \t]+$/, "", s); sub(/^[ \t]*[-*] \[[ xX~?]\] /, "- ", s); return s }
       function body(s, n, f) {   # f: which file, for the header block at its very top
@@ -206,8 +176,7 @@ keep_history() {
       hist="$proj/odexis/history/${day%-*}.md"
       mkdir -p "$proj/odexis/history" 2>/dev/null
       [ -s "$hist" ] || printf '# History, %s\n\nWhat left `odexis/status.md`, as it was, under the day it left. Kept by odexis: search it for a word, do not read it whole and do not edit it.\n' "${day%-*}" > "$hist" 2>/dev/null
-      # One pass, however many lines left: the month's file is read once (a line already in it is
-      # not written again; the day's heading is written only when it is not the last one).
+      # One pass: the month's file is read once; the day's heading is written only when it is not the last one.
       new="$(printf '%s\n' "$gone" | ODEXIS_F="$hist" awk -v day="## $day" '
         BEGIN { hist = ENVIRON["ODEXIS_F"]; while ((getline line < hist) > 0) { sub(/\r$/, "", line); seen[line] = 1; if (line ~ /^## /) last = line } close(hist) }
         !($0 in seen) { if (!n++ && last != day) printf "\n%s\n", day; printf "\n%s\n", $0; seen[$0] = 1 }
@@ -216,10 +185,7 @@ keep_history() {
         [ -z "$(tail -c 1 "$hist" 2>/dev/null)" ] || echo >> "$hist" 2>/dev/null   # a file that does not end with a line end
         printf '%s\n' "$new" >> "$hist" 2>/dev/null || { rmdir "$store.lock" 2>/dev/null; return 0; }
         kept=$(printf '%s\n' "$new" | grep -c -v -e '^$' -e "^## $day\$")
-        # The month's file goes into the project's next commit by itself: it is added to Git's
-        # index here (one file, by name), so a commit of the status file takes it along and no
-        # sentence has to ask for it. Where that does not work (no Git, the folder ignored, a
-        # commit running at this moment) the file is kept all the same.
+        # The month's file is added to Git's index (by name) so that the commit of the status file takes it along; where that fails the file is kept all the same.
         [ -n "$gd" ] && git -C "$proj" add -- "odexis/history/${day%-*}.md" >/dev/null 2>&1 && added=1
       fi
     fi

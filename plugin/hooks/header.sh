@@ -1,11 +1,6 @@
 #!/bin/bash
-# odexis, before the status file is written anew. The file begins with a header block (the
-# odexis_ fields between two --- lines) that an import does not show, so a model that writes the
-# whole file from what it sees drops the block, and the next conversation finds a project that
-# looks half set up. A write of the whole file that would drop the block is refused, with the
-# block in the reason, so the model writes it again with the block on top. An edit of some lines
-# is not looked at: that is how a removal takes odexis's fields out. Should this step not run
-# (a change through the shell, a step out of time), the end-of-reply step sees the block gone.
+# odexis, before the status file is written anew: a write of the whole file that would drop the header block (the odexis_ fields between two --- lines, which an import does not show) is refused,
+# with the block in the reason. An edit of some lines is not looked at (that is how a removal takes the fields out); the end-of-reply step is the net where this step does not run.
 IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors are nobody's to read
 . "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"
@@ -20,9 +15,7 @@ for k in file_path TargetFile path; do
   case "$flat" in *"\"$k\""*) path="${flat#*\"$k\"}"; path="${path#*\"}"; path="${path%%\"*}"; break ;; esac
 done
 case "$(same "$path")" in "odexis/status.md" | "$(same "$st")") ;; *) exit 0 ;; esac
-# The start of the new file's text: "content" (Claude Code, Grok Build), "contents" (Grok Build
-# with another set of tools), "CodeContent" (Antigravity). No such field: not a write of a whole file. Cut by the shell itself: a pattern
-# over a long text took the step past its time.
+# The start of the new file's text: "content" (Claude Code, Grok Build), "contents" (Grok Build, other tools), "CodeContent" (Antigravity); none: not a write of a whole file. Cut by the shell itself (a pattern was too slow).
 text=""; whole=""
 for k in content contents CodeContent; do
   case "$flat" in *"\"$k\""*) text="${flat#*\"$k\"}"; text="${text#*\"}"; text="${text:0:1500}"; whole=1; break ;; esac

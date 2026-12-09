@@ -62,15 +62,16 @@ Setup asks its three short questions, then tells you what it understood and what
 - "where did we leave off" in a new conversation,
 - "always do it this way" to make a lasting rule,
 - "update odexis" to get the newest odexis,
+- "take a backup" to get one zip file of the whole project folder in a place you name once,
 - "report this to odexis" when something of odexis did not work.
 
 `/odexis:prune` proposes what can be cleaned up. `/plan`, the tool's own plan mode, is for talking something through before anything changes.
 
-Like every plugin, odexis runs with your own permissions on your computer, and what it does can change when you update it. Read it before you install it: five skills in plain text and the automatic steps in shell script.
+Like every plugin, odexis runs with your own permissions on your computer, and what it does can change when you update it. Read it before you install it: six skills in plain text, the automatic steps in shell script and one Python script that makes the backup.
 
 ## What it is
 
-odexis is five skills (`setup`, `plan`, `grow`, `prune`, `report`) and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. As the work goes on, odexis's steps write the history (`odexis/history/`, what left the record of where things stand), which they also add to the project's next saved state. They touch one more file in one case: if `odexis/status.md` has lost the block of odexis's fields at its top, the step at the start of a conversation puts it back as it last was, once. An approved plan is written by the model into `odexis/plans/`. On Windows, where a file manager shows names that begin with a dot, the steps also set the system's hidden mark on the folders the tools keep for themselves (`.claude` and the like; never on a file), so that the top of the project shows your work; the mark changes nothing in the folders, and it is taken off when its line (`odexis_tool_folders`) at the top of `odexis/status.md` is deleted or its value changed to `shown`, or when `/odexis:setup remove` is run. Updating odexis never touches your project's files.
+odexis is six skills (`setup`, `plan`, `grow`, `prune`, `report`, `backup`) and a few small automatic steps. Setup writes a first form of a few files (`AGENTS.md`, two lines in `CLAUDE.md`, `odexis/status.md`, `odexis/decisions.md`, `.claude/settings.json`, and lines for secret files in `.gitignore`), with the exact lines shown when you ask for the details, and from then on they are yours. As the work goes on, odexis's steps write the history (`odexis/history/`, what left the record of where things stand), which they also add to the project's next saved state. They touch one more file in one case: if `odexis/status.md` has lost the block of odexis's fields at its top, the step at the start of a conversation puts it back as it last was, once. An approved plan is written by the model into `odexis/plans/`. On Windows, where a file manager shows names that begin with a dot, the steps also set the system's hidden mark on the folders the tools keep for themselves (`.claude` and the like; never on a file), so that the top of the project shows your work; the mark changes nothing in the folders, and it is taken off when its line (`odexis_tool_folders`) at the top of `odexis/status.md` is deleted or its value changed to `shown`, or when `/odexis:setup remove` is run. Updating odexis never touches your project's files.
 
 | Part | Who starts it |
 |---|---|
@@ -79,6 +80,7 @@ odexis is five skills (`setup`, `plan`, `grow`, `prune`, `report`) and a few sma
 | Planning a large or unclear job | The model, when the work calls for it |
 | Growing a rule, a form, a skill or an agent | The model, when a correction, a format or a side job repeats |
 | Preparing a report to odexis's makers | The model, when you ask for it |
+| Making a backup of the project as one zip file | The model, when you ask for it |
 | One line of facts at the start of a session | The tool |
 | The record brought up to date when work was done without it, and shortened when it has grown too long | The tool |
 | Every line that leaves the record kept in the history (`odexis/history/`); a rewrite of the record that would drop the lines odexis reads at its top stopped | The tool |
@@ -119,7 +121,7 @@ To update odexis in the other three: in Antigravity run the install command agai
 ## Good to know
 
 - The rules that ask before sending and that keep secret files unread catch the usual ways, not every possible one.
-- odexis keeps earlier states on your computer only. It is not a backup.
+- odexis keeps earlier states on your computer only. That is not a backup: say "take a backup" for one. The zip file holds the whole project folder as it is, with its history and with files Git ignores, secret files such as `.env` included and not encrypted, so name a place you trust; a place on another disk or in a synced folder also survives the loss of this disk. The last five are kept, a line at the start of a conversation tells you when the last one is more than a week old, and a backup is opened by hand like any zip file. It needs Python on the computer.
 
 ## Feedback
 

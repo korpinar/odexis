@@ -1,8 +1,5 @@
 #!/bin/bash
-# odexis, after the status file was edited: what left it is kept in odexis/history/ at once
-# (common.sh, keep_history) and added to the project's next commit, so that it is there before
-# the work is committed. The model is told in one line, beside the edit's result, only when
-# something was kept.
+# odexis, after the status file was edited: what left it is kept in odexis/history/ at once (common.sh, keep_history) and added to the next commit; the model is told in one line only when something was kept.
 IFS= read -r -d '' input; input="${input%$'\n'}"
 exec 2>/dev/null   # the step's own errors (a notes folder that cannot be written) are nobody's to read
 . "${0%[/\\]*}/common.sh" || . "$(dirname "$0")/common.sh"
